@@ -1,10 +1,6 @@
 
 import 'package:flutter/material.dart';
 
-const Color loginPurple = Color(0xFF8B35FF);
-const Color loginDark = Color(0xFF160B2B);
-const Color loginLight = Color(0xFFC77DFF);
-
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -22,248 +18,80 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+  void login() {
+    Navigator.pushReplacementNamed(context, '/home');
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: loginDark,
-      body: Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF35105E),
-              loginDark,
-              Color(0xFF10071F),
-            ],
-          ),
-        ),
-        child: SafeArea(
+      backgroundColor: const Color(0xFF160B2B),
+      body: SafeArea(
+        child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 26,
-              vertical: 30,
-            ),
+            padding: const EdgeInsets.all(25),
             child: Column(
               children: [
-                const SizedBox(height: 35),
-
-                // Ador3 Logo
-                Container(
-                  width: 115,
-                  height: 115,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: loginPurple.withOpacity(0.18),
-                    border: Border.all(
-                      color: loginLight,
-                      width: 2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: loginPurple.withOpacity(0.5),
-                        blurRadius: 30,
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.mic,
-                    color: Colors.white,
-                    size: 65,
-                  ),
+                const Icon(
+                  Icons.mic,
+                  size: 85,
+                  color: Color(0xFFC77DFF),
                 ),
-
-                const SizedBox(height: 18),
-
+                const SizedBox(height: 15),
                 const Text(
                   'Ador3',
                   style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 38,
+                    fontSize: 35,
                     fontWeight: FontWeight.bold,
-                    letterSpacing: 2,
+                    color: Colors.white,
                   ),
                 ),
-
-                const SizedBox(height: 8),
-
+                const SizedBox(height: 10),
                 const Text(
-                  'Connect • Talk • Enjoy',
-                  style: TextStyle(
-                    color: loginLight,
-                    fontSize: 15,
-                  ),
+                  'Connect • Chat • Make Friends',
+                  style: TextStyle(color: Colors.white70),
                 ),
-
-                const SizedBox(height: 55),
-
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Welcome to Ador3!',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 25,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 8),
-
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Login to join your favorite voice parties.',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 30),
-
-                // Google Login
-                SizedBox(
-                  width: double.infinity,
-                  height: 54,
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      showMessage(
-                        'Google Login will be connected later.',
-                      );
-                    },
-                    icon: const Icon(
-                      Icons.g_mobiledata,
-                      size: 30,
-                    ),
-                    label: const Text(
-                      'Continue with Google',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: Colors.black87,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 18),
-
-                const Row(
-                  children: [
-                    Expanded(child: Divider(color: Colors.white24)),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Text(
-                        'OR',
-                        style: TextStyle(color: Colors.white54),
-                      ),
-                    ),
-                    Expanded(child: Divider(color: Colors.white24)),
-                  ],
-                ),
-
-                const SizedBox(height: 18),
-
-                // Phone Number
+                const SizedBox(height: 45),
                 TextField(
                   controller: phoneController,
                   keyboardType: TextInputType.phone,
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
-                    hintText: 'Enter phone number',
-                    hintStyle: const TextStyle(
-                      color: Colors.white54,
-                    ),
+                    hintText: 'Phone Number',
+                    hintStyle:
+                        const TextStyle(color: Colors.white60),
                     prefixIcon: const Icon(
-                      Icons.phone_android,
-                      color: loginLight,
+                      Icons.phone,
+                      color: Color(0xFFC77DFF),
                     ),
                     filled: true,
-                    fillColor: Colors.white.withOpacity(0.08),
+                    fillColor: const Color(0xFF2B1944),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(15),
                       borderSide: BorderSide.none,
                     ),
                   ),
                 ),
-
-                const SizedBox(height: 18),
-
+                const SizedBox(height: 22),
                 SizedBox(
                   width: double.infinity,
-                  height: 54,
+                  height: 52,
                   child: ElevatedButton(
-                    onPressed: () {
-                      if (phoneController.text.trim().isEmpty) {
-                        showMessage('Enter your phone number.');
-                      } else {
-                        showMessage(
-                          'Phone Login will be connected later.',
-                        );
-                      }
-                    },
+                    onPressed: login,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: loginPurple,
+                      backgroundColor: const Color(0xFF8B35FF),
                       foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
                     ),
                     child: const Text(
-                      'Continue with Phone',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      'Continue',
+                      style: TextStyle(fontSize: 17),
                     ),
                   ),
                 ),
-
-                const SizedBox(height: 35),
-
-                const Text(
-                  'By continuing, you agree to our',
-                  style: TextStyle(
-                    color: Colors.white54,
-                    fontSize: 11,
-                  ),
-                ),
-
-                const SizedBox(height: 7),
-
-                const Text(
-                  'User Agreement  •  Privacy Policy',
-                  style: TextStyle(
-                    color: loginLight,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-
                 const SizedBox(height: 20),
-
                 const Text(
-                  '© Ador3',
-                  style: TextStyle(
-                    color: Colors.white38,
-                    fontSize: 11,
-                  ),
+                  'Phone verification will be added later',
+                  style: TextStyle(color: Colors.white54),
                 ),
               ],
             ),
