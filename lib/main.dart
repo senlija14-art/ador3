@@ -4,6 +4,7 @@ import 'login_screen.dart';
 import 'home_screen.dart';
 import 'party_screen.dart';
 import 'room_screen.dart';
+import 'profile_screen.dart';
 
 void main() {
   runApp(const Ador3App());
@@ -53,7 +54,7 @@ class _MainScreenState extends State<MainScreen> {
     const PartyScreen(),
     const RoomScreen(),
     const InboxPage(),
-    const ProfilePage(),
+    const ProfileScreen(),
   ];
 
   @override
@@ -111,17 +112,6 @@ class InboxPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Scaffold(
       body: Center(child: Text('Your Messages')),
-    );
-  }
-}
-
-class ProfilePage extends StatelessWidget {
-  const ProfilePage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: Text('My Profile')),
     );
   }
 }
