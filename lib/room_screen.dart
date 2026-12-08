@@ -6,18 +6,32 @@ const darkPurple = Color(0xFF160B2B);
 const lightPurple = Color(0xFFC77DFF);
 
 class RoomScreen extends StatefulWidget {
-  const RoomScreen({super.key});
+  final int initialSeatCount;
+  final bool isHost;
+
+  const RoomScreen({
+    super.key,
+    this.initialSeatCount = 16,
+    this.isHost = true,
+  });
 
   @override
   State<RoomScreen> createState() => _RoomScreenState();
 }
 
 class _RoomScreenState extends State<RoomScreen> {
-  int seatCount = 16;
-  bool isHost = true;
+  late int seatCount;
   bool isMicOn = false;
 
   final List<int> seatOptions = [8, 10, 16, 20, 30];
+
+  @override
+  void initState() {
+    super.initState();
+    seatCount = seatOptions.contains(widget.initialSeatCount)
+        ? widget.initialSeatCount
+        : 16;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,12 +41,6 @@ class _RoomScreenState extends State<RoomScreen> {
         backgroundColor: const Color(0xFF25113D),
         foregroundColor: Colors.white,
         title: const Text('Ador3 Voice Room'),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.more_vert),
-          ),
-        ],
       ),
       body: Column(
         children: [
@@ -42,7 +50,8 @@ class _RoomScreenState extends State<RoomScreen> {
             color: const Color(0xFF24113D),
             child: const Column(
               children: [
-                Icon(Icons.crown, color: Colors.amber, size: 35),
+                Icon(Icons.workspace_premium,
+                    color: Colors.amber, size: 35),
                 SizedBox(height: 8),
                 Text(
                   'Welcome to Ador3 Party',
@@ -60,7 +69,6 @@ class _RoomScreenState extends State<RoomScreen> {
               ],
             ),
           ),
-
           Padding(
             padding: const EdgeInsets.all(14),
             child: Row(
@@ -86,16 +94,17 @@ class _RoomScreenState extends State<RoomScreen> {
                       child: Text('$number Seats'),
                     );
                   }).toList(),
-                  onChanged: isHost ? (value) {
-                    if (value != null) {
-                      setState(() => seatCount = value);
-                    }
-                  } : null,
+                  onChanged: widget.isHost
+                      ? (value) {
+                          if (value != null) {
+                            setState(() => seatCount = value);
+                          }
+                        }
+                      : null,
                 ),
               ],
             ),
           ),
-
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -155,36 +164,23 @@ class _RoomScreenState extends State<RoomScreen> {
               },
             ),
           ),
-
           Container(
             padding: const EdgeInsets.symmetric(
               vertical: 15,
-              horizontal: 18,
+              horizontal: 12,
             ),
             color: const Color(0xFF24113D),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _control(
-                  Icons.chat,
-                  'Chat',
-                  () {},
-                ),
+                _control(Icons.chat, 'Chat', () {}),
                 _control(
                   isMicOn ? Icons.mic : Icons.mic_off,
-                  isMicOn ? 'Mute' : 'Mic',
+                  isMicOn ? 'Mic On' : 'Mic Off',
                   () => setState(() => isMicOn = !isMicOn),
                 ),
-                _control(
-                  Icons.card_giftcard,
-                  'Gift',
-                  () {},
-                ),
-                _control(
-                  Icons.share,
-                  'Share',
-                  () {},
-                ),
+                _control(Icons.card_giftcard, 'Gift', () {}),
+                _control(Icons.share, 'Share', () {}),
                 _control(
                   Icons.call_end,
                   'Leave',
