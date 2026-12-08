@@ -4,6 +4,7 @@ import 'wallet_screen.dart';
 import 'settings_screen.dart';
 import 'edit_profile_screen.dart';
 import 'gifts_screen.dart';
+import 'vip_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -12,39 +13,10 @@ class ProfileScreen extends StatelessWidget {
   static const lightPurple = Color(0xFFC77DFF);
   static const cardPurple = Color(0xFF2B1944);
 
-  void openWallet(BuildContext context) {
+  void openPage(BuildContext context, Widget page) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const WalletScreen(),
-      ),
-    );
-  }
-
-  void openSettings(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const SettingsScreen(),
-      ),
-    );
-  }
-
-  void openEditProfile(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const EditProfileScreen(),
-      ),
-    );
-  }
-
-  void openGifts(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const GiftsScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => page),
     );
   }
 
@@ -57,7 +29,10 @@ class ProfileScreen extends StatelessWidget {
         title: const Text('My Profile'),
         actions: [
           IconButton(
-            onPressed: () => openSettings(context),
+            onPressed: () => openPage(
+              context,
+              const SettingsScreen(),
+            ),
             icon: const Icon(Icons.settings_outlined),
           ),
         ],
@@ -100,7 +75,10 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 25),
             InkWell(
-              onTap: () => openWallet(context),
+              onTap: () => openPage(
+                context,
+                const WalletScreen(),
+              ),
               borderRadius: BorderRadius.circular(18),
               child: Container(
                 padding: const EdgeInsets.all(18),
@@ -140,24 +118,47 @@ class ProfileScreen extends StatelessWidget {
             _option(
               Icons.edit,
               'Edit Profile',
-              () => openEditProfile(context),
+              () => openPage(
+                context,
+                const EditProfileScreen(),
+              ),
             ),
             _option(
               Icons.account_balance_wallet,
               'My Wallet',
-              () => openWallet(context),
+              () => openPage(
+                context,
+                const WalletScreen(),
+              ),
             ),
             _option(
               Icons.card_giftcard,
               'My Gifts',
-              () => openGifts(context),
+              () => openPage(
+                context,
+                const GiftsScreen(),
+              ),
             ),
-            _option(Icons.workspace_premium, 'VIP Center', () {}),
-            _option(Icons.emoji_events, 'Level & Ranking', () {}),
+            _option(
+              Icons.workspace_premium,
+              'VIP Center',
+              () => openPage(
+                context,
+                const VipScreen(),
+              ),
+            ),
+            _option(
+              Icons.emoji_events,
+              'Level & Ranking',
+              () {},
+            ),
             _option(
               Icons.settings,
               'Settings',
-              () => openSettings(context),
+              () => openPage(
+                context,
+                const SettingsScreen(),
+              ),
             ),
             _option(Icons.help_outline, 'Help & Support', () {}),
           ],
