@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'wallet_screen.dart';
 import 'settings_screen.dart';
 import 'edit_profile_screen.dart';
+import 'gifts_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
