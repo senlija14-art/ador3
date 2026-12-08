@@ -1,5 +1,7 @@
 
 import 'package:flutter/material.dart';
+import 'wallet_screen.dart';
+import 'settings_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -7,6 +9,24 @@ class ProfileScreen extends StatelessWidget {
   static const purple = Color(0xFF8B35FF);
   static const lightPurple = Color(0xFFC77DFF);
   static const cardPurple = Color(0xFF2B1944);
+
+  void openWallet(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const WalletScreen(),
+      ),
+    );
+  }
+
+  void openSettings(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const SettingsScreen(),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +37,7 @@ class ProfileScreen extends StatelessWidget {
         title: const Text('My Profile'),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: () => openSettings(context),
             icon: const Icon(Icons.settings_outlined),
           ),
         ],
@@ -59,42 +79,59 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 25),
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [purple, Color(0xFF5120A0)],
+            InkWell(
+              onTap: () => openWallet(context),
+              borderRadius: BorderRadius.circular(18),
+              child: Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [purple, Color(0xFF5120A0)],
+                  ),
+                  borderRadius: BorderRadius.circular(18),
                 ),
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.monetization_on,
-                      color: Colors.amber, size: 35),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'My Coins\n0',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
+                child: const Row(
+                  children: [
+                    Icon(
+                      Icons.monetization_on,
+                      color: Colors.amber,
+                      size: 35,
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'My Coins\n0',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                  ),
-                  Icon(Icons.arrow_forward_ios,
-                      color: Colors.white),
-                ],
+                    Icon(
+                      Icons.arrow_forward_ios,
+                      color: Colors.white,
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 20),
-            _option(Icons.edit, 'Edit Profile'),
-            _option(Icons.account_balance_wallet, 'My Wallet'),
-            _option(Icons.card_giftcard, 'My Gifts'),
-            _option(Icons.workspace_premium, 'VIP Center'),
-            _option(Icons.emoji_events, 'Level & Ranking'),
-            _option(Icons.settings, 'Settings'),
-            _option(Icons.help_outline, 'Help & Support'),
+            _option(Icons.edit, 'Edit Profile', () {}),
+            _option(
+              Icons.account_balance_wallet,
+              'My Wallet',
+              () => openWallet(context),
+            ),
+            _option(Icons.card_giftcard, 'My Gifts', () {}),
+            _option(Icons.workspace_premium, 'VIP Center', () {}),
+            _option(Icons.emoji_events, 'Level & Ranking', () {}),
+            _option(
+              Icons.settings,
+              'Settings',
+              () => openSettings(context),
+            ),
+            _option(Icons.help_outline, 'Help & Support', () {}),
           ],
         ),
       ),
@@ -122,7 +159,11 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _option(IconData icon, String title) {
+  Widget _option(
+    IconData icon,
+    String title,
+    VoidCallback onTap,
+  ) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
@@ -140,7 +181,7 @@ class ProfileScreen extends StatelessWidget {
           size: 15,
           color: Colors.white54,
         ),
-        onTap: () {},
+        onTap: onTap,
       ),
     );
   }
