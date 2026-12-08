@@ -5,6 +5,7 @@ import 'home_screen.dart';
 import 'party_screen.dart';
 import 'room_screen.dart';
 import 'profile_screen.dart';
+import 'settings_screen.dart';
 
 void main() {
   runApp(const Ador3App());
@@ -55,6 +56,7 @@ class _MainScreenState extends State<MainScreen> {
     const RoomScreen(),
     const InboxPage(),
     const ProfileScreen(),
+    const SettingsScreen(),
   ];
 
   @override
@@ -98,6 +100,11 @@ class _MainScreenState extends State<MainScreen> {
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person, color: lightPurple),
             label: 'Profile',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings, color: lightPurple),
+            label: 'Settings',
           ),
         ],
       ),
