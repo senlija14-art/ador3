@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'wallet_screen.dart';
 import 'settings_screen.dart';
+import 'edit_profile_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -24,6 +25,15 @@ class ProfileScreen extends StatelessWidget {
       context,
       MaterialPageRoute(
         builder: (context) => const SettingsScreen(),
+      ),
+    );
+  }
+
+  void openEditProfile(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const EditProfileScreen(),
       ),
     );
   }
@@ -117,7 +127,11 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            _option(Icons.edit, 'Edit Profile', () {}),
+            _option(
+              Icons.edit,
+              'Edit Profile',
+              () => openEditProfile(context),
+            ),
             _option(
               Icons.account_balance_wallet,
               'My Wallet',
