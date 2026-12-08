@@ -5,6 +5,7 @@ import 'settings_screen.dart';
 import 'edit_profile_screen.dart';
 import 'gifts_screen.dart';
 import 'vip_screen.dart';
+import 'ranking_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -150,7 +151,10 @@ class ProfileScreen extends StatelessWidget {
             _option(
               Icons.emoji_events,
               'Level & Ranking',
-              () {},
+              () => openPage(
+                context,
+                const RankingScreen(),
+              ),
             ),
             _option(
               Icons.settings,
@@ -160,7 +164,11 @@ class ProfileScreen extends StatelessWidget {
                 const SettingsScreen(),
               ),
             ),
-            _option(Icons.help_outline, 'Help & Support', () {}),
+            _option(
+              Icons.help_outline,
+              'Help & Support',
+              () {},
+            ),
           ],
         ),
       ),
