@@ -39,6 +39,15 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
+  void openGifts(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const GiftsScreen(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -138,7 +147,11 @@ class ProfileScreen extends StatelessWidget {
               'My Wallet',
               () => openWallet(context),
             ),
-            _option(Icons.card_giftcard, 'My Gifts', () {}),
+            _option(
+              Icons.card_giftcard,
+              'My Gifts',
+              () => openGifts(context),
+            ),
             _option(Icons.workspace_premium, 'VIP Center', () {}),
             _option(Icons.emoji_events, 'Level & Ranking', () {}),
             _option(
