@@ -1,8 +1,5 @@
 
 import 'package:flutter/material.dart';
-import 'room_settings_screen.dart';
-import 'room_members_screen.dart';
-import 'room_admin_screen.dart';
 
 const Color roomPurple = Color(0xFF8B35FF);
 const Color roomDarkPurple = Color(0xFF160B2B);
@@ -25,21 +22,18 @@ class RoomScreen extends StatefulWidget {
 
 class _RoomScreenState extends State<RoomScreen> {
   late int seatCount;
+  bool micOn = false;
 
   String roomName = 'Ador3 Voice Party';
   String announcement = 'Welcome to Ador3 Voice Party!';
-  String roomPassword = '';
-
-  bool micOn = false;
   bool isLocked = false;
-
-  final List<int> seatOptions = [8, 10, 16, 20, 30];
 
   @override
   void initState() {
     super.initState();
 
-    seatCount = seatOptions.contains(widget.initialSeatCount)
+    const options = [8, 10, 16, 20, 30];
+    seatCount = options.contains(widget.initialSeatCount)
         ? widget.initialSeatCount
         : 16;
   }
@@ -50,97 +44,16 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  Future<void> openRoomSettings() async {
-    if (!widget.isHost) {
-      showMessage('Only the room host can open settings');
-      return;
-    }
-
-    final result = await Navigator.push<RoomSettingsData>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => RoomSettingsScreen(
-          initialRoomName: roomName,
-          initialAnnouncement: announcement,
-          initialSeatCount: seatCount,
-          initialPassword: roomPassword,
-          initialIsLocked: isLocked,
-        ),
-      ),
-    );
-
-    if (!mounted || result == null) return;
-
-    setState(() {
-      roomName = result.roomName;
-      announcement = result.announcement;
-      seatCount = result.seatCount;
-      roomPassword = result.password;
-      isLocked = result.isLocked;
-    });
-
-    showMessage('Room settings updated');
-  }
-
-  void openRoomMembers() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const RoomMembersScreen(),
-      ),
-    );
-  }
-
-  void openRoomAdmins() {
-    if (!widget.isHost) {
-      showMessage('Only the room host can manage admins');
-      return;
-    }
-
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const RoomAdminScreen(),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: roomDarkPurple,
-      appBar: AppBar(
-        backgroundColor: roomDarkPurple,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text(
-          'Ador3 Live Room',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Room Members',
-            onPressed: openRoomMembers,
-            icon: const Icon(Icons.groups),
-          ),
-          IconButton(
-            tooltip: 'Room Admins',
-            onPressed: openRoomAdmins,
-            icon: const Icon(Icons.admin_panel_settings),
-          ),
-          IconButton(
-            tooltip: 'Room Settings',
-            onPressed: openRoomSettings,
-            icon: const Icon(Icons.settings),
-          ),
-        ],
-      ),
       body: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
+
+            // Room information
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 14),
               padding: const EdgeInsets.all(14),
@@ -214,63 +127,28 @@ class _RoomScreenState extends State<RoomScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
 
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Microphone Seats',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+            const SizedBox(height: 18),
+
+            // Microphone seat title (no dropdown)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Microphone Seats',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
                   ),
-                  if (widget.isHost)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      decoration: BoxDecoration(
-                        color: roomCardPurple,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: roomPurple),
-                      ),
-                      child: DropdownButton<int>(
-                        value: seatCount,
-                        dropdownColor: roomCardPurple,
-                        underline: const SizedBox(),
-                        style: const TextStyle(color: Colors.white),
-                        items: seatOptions.map((count) {
-                          return DropdownMenuItem<int>(
-                            value: count,
-                            child: Text('$count Seats'),
-                          );
-                        }).toList(),
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() {
-                              seatCount = value;
-                            });
-                          }
-                        },
-                      ),
-                    )
-                  else
-                    Text(
-                      '$seatCount Seats',
-                      style: const TextStyle(
-                        color: roomLightPurple,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                ],
+                ),
               ),
             ),
+
             const SizedBox(height: 10),
 
+            // Microphone seats
             Expanded(
               child: GridView.builder(
                 padding: const EdgeInsets.symmetric(
@@ -291,6 +169,7 @@ class _RoomScreenState extends State<RoomScreen> {
               ),
             ),
 
+            // Room announcement
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 14),
               padding: const EdgeInsets.all(11),
@@ -322,11 +201,13 @@ class _RoomScreenState extends State<RoomScreen> {
                 ],
               ),
             ),
+
             const SizedBox(height: 12),
 
+            // Room controls
             Container(
               padding: const EdgeInsets.symmetric(
-                horizontal: 12,
+                horizontal: 8,
                 vertical: 12,
               ),
               color: roomCardPurple,
