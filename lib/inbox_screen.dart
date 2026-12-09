@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'chat_screen.dart';
 
 class InboxScreen extends StatefulWidget {
   const InboxScreen({super.key});
@@ -238,10 +239,11 @@ class _InboxScreenState extends State<InboxScreen> {
                             ],
                           ),
                           onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Chat with ${chat['name']} will be connected later.',
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => ChatScreen(
+                                  userName: chat['name'].toString(),
                                 ),
                               ),
                             );
