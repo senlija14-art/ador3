@@ -12,9 +12,15 @@ import 'inbox_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp();
+  String? firebaseError;
 
-  runApp(const Ador3App());
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    firebaseError = e.toString();
+  }
+
+  runApp(Ador3App(firebaseError: firebaseError));
 }
 
 const purple = Color(0xFF8B35FF);
@@ -22,7 +28,9 @@ const darkPurple = Color(0xFF160B2B);
 const lightPurple = Color(0xFFC77DFF);
 
 class Ador3App extends StatelessWidget {
-  const Ador3App({super.key});
+  final String? firebaseError;
+
+  const Ador3App({super.key, this.firebaseError});
 
   @override
   Widget build(BuildContext context) {
@@ -38,10 +46,51 @@ class Ador3App extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      home: const LoginScreen(),
+      home: firebaseError == null
+          ? const LoginScreen()
+          : FirebaseErrorScreen(error: firebaseError!),
       routes: {
         '/home': (context) => const MainScreen(),
       },
+    );
+  }
+}
+
+class FirebaseErrorScreen extends StatelessWidget {
+  final String error;
+
+  const FirebaseErrorScreen({super.key, required this.error});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.error_outline,
+                  color: Colors.redAccent,
+                  size: 60,
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'Firebase Initialization Failed',
+                  style: TextStyle(fontSize: 20),
+                ),
+                const SizedBox(height: 16),
+                SelectableText(
+                  error,
+                  style: const TextStyle(color: Colors.orangeAccent),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
