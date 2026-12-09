@@ -20,16 +20,18 @@ class ProfileScreen extends StatelessWidget {
   void openPage(BuildContext context, Widget page) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => page),
+      MaterialPageRoute<void>(
+        builder: (context) => page,
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: darkPurple,
+      backgroundColor: ProfileScreen.darkPurple,
       appBar: AppBar(
-        backgroundColor: darkPurple,
+        backgroundColor: ProfileScreen.darkPurple,
         title: const Text(
           'My Profile',
           style: TextStyle(color: Colors.white),
@@ -53,7 +55,7 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 15),
             const CircleAvatar(
               radius: 55,
-              backgroundColor: purple,
+              backgroundColor: ProfileScreen.purple,
               child: Icon(
                 Icons.person,
                 size: 65,
@@ -84,17 +86,16 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 25),
             InkWell(
-              onTap: () => openPage(
-                context,
-                const WalletScreen(),
-              ),
+              onTap: () {
+                openPage(context, const WalletScreen());
+              },
               borderRadius: BorderRadius.circular(18),
               child: Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [
-                      purple,
+                      ProfileScreen.purple,
                       Color(0xFF5120A0),
                     ],
                   ),
@@ -186,7 +187,7 @@ class ProfileScreen extends StatelessWidget {
             Text(
               value,
               style: const TextStyle(
-                color: lightPurple,
+                color: ProfileScreen.lightPurple,
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
               ),
@@ -211,13 +212,13 @@ class ProfileScreen extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: cardPurple,
+        color: ProfileScreen.cardPurple,
         borderRadius: BorderRadius.circular(14),
       ),
       child: ListTile(
         leading: Icon(
           icon,
-          color: lightPurple,
+          color: ProfileScreen.lightPurple,
         ),
         title: Text(
           title,
