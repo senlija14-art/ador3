@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'user_profile_screen.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -174,34 +175,14 @@ class _SearchScreenState extends State<SearchScreen> {
                             ),
                           ),
                           onTap: () {
-                            showDialog(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                backgroundColor: card,
-                                title: Text(
-                                  name,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                  ),
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => UserProfileScreen(
+                                  userName: name,
+                                  userId: user['id'].toString(),
+                                  level: user['level'] as int,
                                 ),
-                                content: Text(
-                                  'User ID: ${user['id']}\nLevel: ${user['level']}',
-                                  style: const TextStyle(
-                                    color: Colors.white70,
-                                  ),
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.pop(context),
-                                    child: const Text(
-                                      'Close',
-                                      style: TextStyle(
-                                        color: lightPurple,
-                                      ),
-                                    ),
-                                  ),
-                                ],
                               ),
                             );
                           },
