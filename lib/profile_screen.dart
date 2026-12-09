@@ -7,6 +7,7 @@ import 'gifts_screen.dart';
 import 'vip_screen.dart';
 import 'ranking_screen.dart';
 import 'support_screen.dart';
+import 'followers_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -70,9 +71,21 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 25),
             Row(
               children: [
-                _stat('0', 'Followers'),
-                _stat('0', 'Following'),
-                _stat('1', 'Level'),
+                _stat(
+                  context,
+                  '0',
+                  'Followers',
+                ),
+                _stat(
+                  context,
+                  '0',
+                  'Following',
+                ),
+                _stat(
+                  context,
+                  '1',
+                  'Level',
+                ),
               ],
             ),
             const SizedBox(height: 25),
@@ -158,23 +171,35 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _stat(String value, String label) {
+  Widget _stat(
+    BuildContext context,
+    String value,
+    String label,
+  ) {
     return Expanded(
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: const TextStyle(
-              color: lightPurple,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
+      child: InkWell(
+        onTap: label == 'Level'
+            ? null
+            : () => openPage(
+                  context,
+                  const FollowersScreen(),
+                ),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: const TextStyle(
+                color: lightPurple,
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-          Text(
-            label,
-            style: const TextStyle(color: Colors.white60),
-          ),
-        ],
+            Text(
+              label,
+              style: const TextStyle(color: Colors.white60),
+            ),
+          ],
+        ),
       ),
     );
   }
