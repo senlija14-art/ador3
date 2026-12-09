@@ -5,11 +5,17 @@ import 'package:flutter/services.dart';
 class RoomScreen extends StatefulWidget {
   final int initialSeatCount;
   final bool isHost;
+  final String initialRoomName;
+  final String initialCategory;
+  final bool isPasswordProtected;
 
   const RoomScreen({
     super.key,
     this.initialSeatCount = 16,
     this.isHost = true,
+    this.initialRoomName = 'আদর',
+    this.initialCategory = 'Friends',
+    this.isPasswordProtected = false,
   });
 
   @override
@@ -18,6 +24,9 @@ class RoomScreen extends StatefulWidget {
 
 class _RoomScreenState extends State<RoomScreen> {
   late int seatCount;
+  late String roomName;
+  late String roomCategory;
+  late bool isPasswordProtected;
 
   bool micOn = false;
   bool soundOn = true;
@@ -28,47 +37,49 @@ class _RoomScreenState extends State<RoomScreen> {
   int backgroundIndex = 0;
   int selectedTab = 0;
 
-  String roomName = 'আদর';
-  String roomId = '1214267';
+  final String roomId = '1214267';
   String announcement =
       'Welcome to the room! Please respect each other and chat kindly!';
 
   final Set<int> occupiedSeats = {0};
-  final List<String> messages = [
-    'আদর joined the room',
-  ];
+  final List<String> messages = ['Host joined the room'];
 
   final List<Color> accents = [
-    const Color(0xFF9B35FF),
-    const Color(0xFF00CFA8),
-    const Color(0xFFFF4E9B),
-    const Color(0xFF398BFF),
-    const Color(0xFFFFA52F),
+    Color(0xFF9B35FF),
+    Color(0xFF00CFA8),
+    Color(0xFFFF4E9B),
+    Color(0xFF398BFF),
+    Color(0xFFFFA52F),
   ];
 
   final List<List<Color>> backgrounds = [
-    [const Color(0xFF080014), const Color(0xFF19052F)],
-    [const Color(0xFF10051F), const Color(0xFF30104E)],
-    [const Color(0xFF080820), const Color(0xFF171044)],
-    [const Color(0xFF160515), const Color(0xFF350D38)],
+    [Color(0xFF080014), Color(0xFF19052F)],
+    [Color(0xFF10051F), Color(0xFF30104E)],
+    [Color(0xFF080820), Color(0xFF171044)],
+    [Color(0xFF160515), Color(0xFF350D38)],
   ];
 
   Color get accent => accents[themeIndex];
   Color get card => Color.lerp(
-        const Color(0xFF160B29),
+        Color(0xFF160B29),
         accent,
         0.12,
       )!;
-
   Color get bg => backgrounds[backgroundIndex][0];
 
   @override
   void initState() {
     super.initState();
+
     const options = [8, 10, 16, 20, 30];
+
     seatCount = options.contains(widget.initialSeatCount)
         ? widget.initialSeatCount
         : 16;
+
+    roomName = widget.initialRoomName;
+    roomCategory = widget.initialCategory;
+    isPasswordProtected = widget.isPasswordProtected;
   }
 
   void notify(String text) {
@@ -76,7 +87,7 @@ class _RoomScreenState extends State<RoomScreen> {
       SnackBar(
         content: Text(text),
         backgroundColor: card,
-        duration: const Duration(seconds: 2),
+        duration: Duration(seconds: 2),
       ),
     );
   }
@@ -88,7 +99,7 @@ class _RoomScreenState extends State<RoomScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: 7),
+            SizedBox(height: 7),
             buildHeader(),
             buildTrophy(),
             Expanded(
@@ -106,15 +117,14 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  // HEADER
   Widget buildHeader() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: EdgeInsets.symmetric(horizontal: 12),
       child: Row(
         children: [
           Expanded(
             child: Container(
-              padding: const EdgeInsets.all(7),
+              padding: EdgeInsets.all(7),
               decoration: BoxDecoration(
                 color: card,
                 borderRadius: BorderRadius.circular(30),
@@ -125,40 +135,49 @@ class _RoomScreenState extends State<RoomScreen> {
                   CircleAvatar(
                     radius: 23,
                     backgroundColor: accent,
-                    child: const Icon(
-                      Icons.person,
-                      color: Colors.white,
-                      size: 27,
-                    ),
+                    child: Icon(Icons.person, color: Colors.white),
                   ),
-                  const SizedBox(width: 9),
+                  SizedBox(width: 9),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            Text(
-                              roomName,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
+                            Flexible(
+                              child: Text(
+                                roomName,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15,
+                                ),
                               ),
                             ),
-                            const SizedBox(width: 5),
+                            SizedBox(width: 5),
                             Icon(
                               Icons.verified,
                               color: Colors.lightBlueAccent,
                               size: 15,
                             ),
+                            if (isPasswordProtected)
+                              Padding(
+                                padding: EdgeInsets.only(left: 4),
+                                child: Icon(
+                                  Icons.lock,
+                                  color: Colors.amber,
+                                  size: 13,
+                                ),
+                              ),
                           ],
                         ),
                         Text(
-                          'ID: $roomId',
-                          style: const TextStyle(
+                          'ID: $roomId • $roomCategory',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
                             color: Colors.white70,
-                            fontSize: 11,
+                            fontSize: 10,
                           ),
                         ),
                       ],
@@ -167,10 +186,10 @@ class _RoomScreenState extends State<RoomScreen> {
                   IconButton(
                     visualDensity: VisualDensity.compact,
                     onPressed: openRoomInfo,
-                    icon: const Icon(
-                      Icons.message,
+                    icon: Icon(
+                      Icons.info_outline,
                       color: Colors.white,
-                      size: 23,
+                      size: 22,
                     ),
                   ),
                 ],
@@ -179,10 +198,10 @@ class _RoomScreenState extends State<RoomScreen> {
           ),
           IconButton(
             onPressed: confirmLeave,
-            icon: const Icon(
+            icon: Icon(
               Icons.power_settings_new,
               color: Colors.white,
-              size: 32,
+              size: 30,
             ),
           ),
         ],
@@ -190,29 +209,15 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  // TROPHY
   Widget buildTrophy() {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 22,
-        vertical: 10,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 22, vertical: 10),
       child: Row(
         children: [
-          const Icon(
-            Icons.emoji_events,
-            color: Colors.amber,
-            size: 27,
-          ),
-          const SizedBox(width: 14),
-          const Text(
-            '0',
-            style: TextStyle(
-              color: Colors.amber,
-              fontSize: 17,
-            ),
-          ),
-          const Spacer(),
+          Icon(Icons.emoji_events, color: Colors.amber, size: 27),
+          SizedBox(width: 14),
+          Text('0', style: TextStyle(color: Colors.amber, fontSize: 17)),
+          Spacer(),
           InkWell(
             onTap: openRoomRanking,
             child: CircleAvatar(
@@ -220,7 +225,7 @@ class _RoomScreenState extends State<RoomScreen> {
               backgroundColor: card,
               child: Text(
                 '${occupiedSeats.length}',
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: Colors.white),
               ),
             ),
           ),
@@ -229,24 +234,17 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  // SEATS
   Widget buildSeats() {
     return GridView.builder(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 13,
-        vertical: 4,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 13, vertical: 4),
       itemCount: seatCount,
-      gridDelegate:
-          const SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 4,
         crossAxisSpacing: 7,
         mainAxisSpacing: 3,
         mainAxisExtent: 70,
       ),
-      itemBuilder: (context, index) {
-        return buildSeat(index);
-      },
+      itemBuilder: (context, index) => buildSeat(index),
     );
   }
 
@@ -274,9 +272,7 @@ class _RoomScreenState extends State<RoomScreen> {
         });
 
         notify(
-          occupied
-              ? 'Seat ${index + 1} left'
-              : 'Seat ${index + 1} joined',
+          occupied ? 'Seat ${index + 1} left' : 'Seat ${index + 1} joined',
         );
       },
       child: Column(
@@ -306,7 +302,7 @@ class _RoomScreenState extends State<RoomScreen> {
               size: 25,
             ),
           ),
-          const SizedBox(height: 2),
+          SizedBox(height: 2),
           Text(
             index == 0 ? 'Host' : '${index + 1}',
             style: TextStyle(
@@ -320,7 +316,6 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  // CHAT
   Widget buildChat() {
     return Column(
       children: [
@@ -335,15 +330,12 @@ class _RoomScreenState extends State<RoomScreen> {
             ],
           ),
         ),
-        Divider(
-          color: accent.withOpacity(0.25),
-          height: 1,
-        ),
+        Divider(color: accent.withOpacity(0.25), height: 1),
         Expanded(
           child: Stack(
             children: [
               ListView(
-                padding: const EdgeInsets.fromLTRB(12, 8, 75, 8),
+                padding: EdgeInsets.fromLTRB(12, 8, 75, 8),
                 children: [
                   if (selectedTab == 0 || selectedTab == 1) ...[
                     Row(
@@ -352,23 +344,19 @@ class _RoomScreenState extends State<RoomScreen> {
                         CircleAvatar(
                           radius: 20,
                           backgroundColor: accent,
-                          child: const Icon(
-                            Icons.campaign,
-                            color: Colors.white,
-                            size: 21,
-                          ),
+                          child: Icon(Icons.campaign, color: Colors.white),
                         ),
-                        const SizedBox(width: 9),
+                        SizedBox(width: 9),
                         Expanded(
                           child: Container(
-                            padding: const EdgeInsets.all(10),
+                            padding: EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               color: card,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
                               announcement,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 12,
                                 height: 1.4,
@@ -378,32 +366,32 @@ class _RoomScreenState extends State<RoomScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                     ...messages.map(
                       (message) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
+                        padding: EdgeInsets.only(bottom: 8),
                         child: Row(
                           children: [
                             CircleAvatar(
                               radius: 17,
                               backgroundColor: accent,
-                              child: const Icon(
+                              child: Icon(
                                 Icons.person,
                                 size: 20,
                                 color: Colors.white,
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            SizedBox(width: 8),
                             Expanded(
                               child: Container(
-                                padding: const EdgeInsets.all(9),
+                                padding: EdgeInsets.all(9),
                                 decoration: BoxDecoration(
                                   color: card,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
                                   message,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 12,
                                   ),
@@ -416,7 +404,7 @@ class _RoomScreenState extends State<RoomScreen> {
                     ),
                   ],
                   if (selectedTab == 2)
-                    const Center(
+                    Center(
                       child: Text(
                         'Gift messages will appear here',
                         style: TextStyle(color: Colors.white70),
@@ -426,7 +414,7 @@ class _RoomScreenState extends State<RoomScreen> {
                     Center(
                       child: Text(
                         '${occupiedSeats.length} Members in Room',
-                        style: const TextStyle(color: Colors.white70),
+                        style: TextStyle(color: Colors.white70),
                       ),
                     ),
                 ],
@@ -438,28 +426,24 @@ class _RoomScreenState extends State<RoomScreen> {
                   children: [
                     IconButton(
                       onPressed: openGift,
-                      icon: Icon(
-                        Icons.diamond,
-                        color: Colors.amber,
-                        size: 33,
-                      ),
+                      icon: Icon(Icons.diamond, color: Colors.amber, size: 33),
                     ),
                     InkWell(
                       onTap: openTreasure,
                       child: Container(
-                        padding: const EdgeInsets.all(9),
+                        padding: EdgeInsets.all(9),
                         decoration: BoxDecoration(
                           color: Colors.orange,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.card_giftcard,
                           color: Colors.white,
                           size: 26,
                         ),
                       ),
                     ),
-                    const Text(
+                    Text(
                       'Open',
                       style: TextStyle(
                         color: Colors.orangeAccent,
@@ -479,9 +463,7 @@ class _RoomScreenState extends State<RoomScreen> {
   Widget buildTab(String title, int index) {
     return Expanded(
       child: InkWell(
-        onTap: () {
-          setState(() => selectedTab = index);
-        },
+        onTap: () => setState(() => selectedTab = index),
         child: Center(
           child: Text(
             title,
@@ -498,13 +480,9 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  // BOTTOM CONTROLS
   Widget buildBottomBar() {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 5,
-        vertical: 7,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 5, vertical: 7),
       decoration: BoxDecoration(
         color: bg,
         border: Border(
@@ -549,44 +527,32 @@ class _RoomScreenState extends State<RoomScreen> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: card,
-              border: Border.all(
-                color: accent.withOpacity(0.6),
-              ),
+              border: Border.all(color: accent.withOpacity(0.6)),
             ),
-            child: Icon(
-              icon,
-              color: Colors.white,
-              size: 21,
-            ),
+            child: Icon(icon, color: Colors.white, size: 21),
           ),
-          const SizedBox(height: 3),
+          SizedBox(height: 3),
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 10,
-            ),
+            style: TextStyle(color: Colors.white70, fontSize: 10),
           ),
         ],
       ),
     );
   }
 
-  // MORE MENU
   void openMore() {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: card,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(22),
-        ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       builder: (sheetContext) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.all(12),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -598,10 +564,10 @@ class _RoomScreenState extends State<RoomScreen> {
                     borderRadius: BorderRadius.circular(5),
                   ),
                 ),
-                const SizedBox(height: 15),
+                SizedBox(height: 15),
                 GridView.count(
                   shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
+                  physics: NeverScrollableScrollPhysics(),
                   crossAxisCount: 5,
                   childAspectRatio: 0.82,
                   children: [
@@ -629,7 +595,7 @@ class _RoomScreenState extends State<RoomScreen> {
                       closeSheet(sheetContext);
                       notify(isLocked ? 'Room Locked' : 'Room Unlocked');
                     }),
-                    moreItem(Icons.campaign, 'Announce\nment', () {
+                    moreItem(Icons.campaign, 'Announcement', () {
                       closeSheet(sheetContext);
                       editAnnouncement();
                     }),
@@ -655,18 +621,18 @@ class _RoomScreenState extends State<RoomScreen> {
                     }),
                   ],
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: accent,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.all(12),
+                      padding: EdgeInsets.all(12),
                     ),
                     onPressed: () => closeSheet(sheetContext),
-                    icon: const Icon(Icons.close),
-                    label: const Text('Close'),
+                    icon: Icon(Icons.close),
+                    label: Text('Close'),
                   ),
                 ),
               ],
@@ -692,21 +658,17 @@ class _RoomScreenState extends State<RoomScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(icon, color: accent, size: 24),
-          const SizedBox(height: 5),
+          SizedBox(height: 5),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 9,
-            ),
+            style: TextStyle(color: Colors.white, fontSize: 9),
           ),
         ],
       ),
     );
   }
 
-  // ROOM SIZE
   void openRoomSize() {
     const options = [8, 10, 16, 20, 30];
 
@@ -716,11 +678,11 @@ class _RoomScreenState extends State<RoomScreen> {
       builder: (sheetContext) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: EdgeInsets.all(18),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
+                Text(
                   'Select Room Size',
                   style: TextStyle(
                     color: Colors.white,
@@ -728,7 +690,7 @@ class _RoomScreenState extends State<RoomScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 15),
+                SizedBox(height: 15),
                 Wrap(
                   spacing: 10,
                   runSpacing: 10,
@@ -750,7 +712,7 @@ class _RoomScreenState extends State<RoomScreen> {
                     );
                   }).toList(),
                 ),
-                const SizedBox(height: 15),
+                SizedBox(height: 15),
               ],
             ),
           ),
@@ -759,7 +721,6 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  // ANNOUNCEMENT
   void editAnnouncement() {
     final controller = TextEditingController(text: announcement);
 
@@ -768,15 +729,15 @@ class _RoomScreenState extends State<RoomScreen> {
       builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: card,
-          title: const Text(
+          title: Text(
             'Room Announcement',
             style: TextStyle(color: Colors.white),
           ),
           content: TextField(
             controller: controller,
             maxLines: 4,
-            style: const TextStyle(color: Colors.white),
-            decoration: const InputDecoration(
+            style: TextStyle(color: Colors.white),
+            decoration: InputDecoration(
               hintText: 'Write announcement',
               hintStyle: TextStyle(color: Colors.white54),
             ),
@@ -784,7 +745,7 @@ class _RoomScreenState extends State<RoomScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+              child: Text('Cancel'),
             ),
             TextButton(
               onPressed: () {
@@ -792,7 +753,7 @@ class _RoomScreenState extends State<RoomScreen> {
                 Navigator.pop(dialogContext);
                 notify('Announcement updated');
               },
-              child: const Text('Save'),
+              child: Text('Save'),
             ),
           ],
         );
@@ -800,7 +761,6 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  // ROOM SETTINGS
   void openSettings() {
     showDialog(
       context: context,
@@ -809,7 +769,7 @@ class _RoomScreenState extends State<RoomScreen> {
           builder: (context, updateDialog) {
             return AlertDialog(
               backgroundColor: card,
-              title: const Text(
+              title: Text(
                 'Room Settings',
                 style: TextStyle(color: Colors.white),
               ),
@@ -817,7 +777,7 @@ class _RoomScreenState extends State<RoomScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   SwitchListTile(
-                    title: const Text(
+                    title: Text(
                       'Lock Room',
                       style: TextStyle(color: Colors.white),
                     ),
@@ -829,7 +789,7 @@ class _RoomScreenState extends State<RoomScreen> {
                     },
                   ),
                   SwitchListTile(
-                    title: const Text(
+                    title: Text(
                       'Mute All',
                       style: TextStyle(color: Colors.white),
                     ),
@@ -845,7 +805,7 @@ class _RoomScreenState extends State<RoomScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('Done'),
+                  child: Text('Done'),
                 ),
               ],
             );
@@ -855,7 +815,6 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  // INVITE
   void inviteFriends() {
     Clipboard.setData(
       ClipboardData(text: 'Join my Ador3 room! Room ID: $roomId'),
@@ -863,31 +822,28 @@ class _RoomScreenState extends State<RoomScreen> {
     notify('Room invitation copied!');
   }
 
-  // RANKING
   void openRoomRanking() {
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: card,
-          title: const Text(
+          title: Text(
             'Room Ranking',
             style: TextStyle(color: Colors.white),
           ),
           content: Text(
             'Room: $roomName\n'
+            'Category: $roomCategory\n'
             'Room ID: $roomId\n'
             'Members: ${occupiedSeats.length}\n'
             'Trophy: 0',
-            style: const TextStyle(
-              color: Colors.white70,
-              height: 1.8,
-            ),
+            style: TextStyle(color: Colors.white70, height: 1.8),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text('Close'),
             ),
           ],
         );
@@ -895,14 +851,13 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  // ADMIN PANEL
   void openAdminPanel() {
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: card,
-          title: const Text(
+          title: Text(
             'Room Admin Panel',
             style: TextStyle(color: Colors.white),
           ),
@@ -911,36 +866,36 @@ class _RoomScreenState extends State<RoomScreen> {
             children: [
               ListTile(
                 leading: Icon(Icons.people, color: accent),
-                title: const Text(
+                title: Text(
                   'Room Members',
                   style: TextStyle(color: Colors.white),
                 ),
                 onTap: () {
-                  Navigator.pop(context);
+                  Navigator.pop(dialogContext);
                   setState(() => selectedTab = 3);
                 },
               ),
               ListTile(
                 leading: Icon(Icons.volume_off, color: accent),
-                title: const Text(
+                title: Text(
                   'Mute All Members',
                   style: TextStyle(color: Colors.white),
                 ),
                 onTap: () {
                   setState(() => muteAll = !muteAll);
-                  Navigator.pop(context);
+                  Navigator.pop(dialogContext);
                   notify(muteAll ? 'All muted' : 'Mute All disabled');
                 },
               ),
               ListTile(
                 leading: Icon(Icons.lock, color: accent),
-                title: const Text(
+                title: Text(
                   'Lock / Unlock Room',
                   style: TextStyle(color: Colors.white),
                 ),
                 onTap: () {
                   setState(() => isLocked = !isLocked);
-                  Navigator.pop(context);
+                  Navigator.pop(dialogContext);
                   notify(isLocked ? 'Room Locked' : 'Room Unlocked');
                 },
               ),
@@ -951,7 +906,6 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  // CHAT
   void openChat() {
     final controller = TextEditingController();
 
@@ -960,15 +914,15 @@ class _RoomScreenState extends State<RoomScreen> {
       builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: card,
-          title: const Text(
+          title: Text(
             'Send Message',
             style: TextStyle(color: Colors.white),
           ),
           content: TextField(
             controller: controller,
             autofocus: true,
-            style: const TextStyle(color: Colors.white),
-            decoration: const InputDecoration(
+            style: TextStyle(color: Colors.white),
+            decoration: InputDecoration(
               hintText: 'Write your message',
               hintStyle: TextStyle(color: Colors.white54),
             ),
@@ -976,7 +930,7 @@ class _RoomScreenState extends State<RoomScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+              child: Text('Cancel'),
             ),
             TextButton(
               onPressed: () {
@@ -989,7 +943,7 @@ class _RoomScreenState extends State<RoomScreen> {
                 }
                 Navigator.pop(dialogContext);
               },
-              child: const Text('Send'),
+              child: Text('Send'),
             ),
           ],
         );
@@ -1005,7 +959,6 @@ class _RoomScreenState extends State<RoomScreen> {
     notify('Hi sent!');
   }
 
-  // GIFT
   void openGift() {
     showModalBottomSheet(
       context: context,
@@ -1013,28 +966,25 @@ class _RoomScreenState extends State<RoomScreen> {
       builder: (sheetContext) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
+                Text(
                   'Select a Gift',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                  ),
+                  style: TextStyle(color: Colors.white, fontSize: 18),
                 ),
-                const SizedBox(height: 18),
+                SizedBox(height: 18),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    giftItem('🌹', 'Rose'),
-                    giftItem('💎', 'Diamond'),
-                    giftItem('🎁', 'Gift'),
-                    giftItem('👑', 'Crown'),
+                    giftItem(sheetContext, '🌹', 'Rose'),
+                    giftItem(sheetContext, '💎', 'Diamond'),
+                    giftItem(sheetContext, '🎁', 'Gift'),
+                    giftItem(sheetContext, '👑', 'Crown'),
                   ],
                 ),
-                const SizedBox(height: 15),
+                SizedBox(height: 15),
               ],
             ),
           ),
@@ -1043,18 +993,18 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  Widget giftItem(String emoji, String name) {
+  Widget giftItem(BuildContext sheetContext, String emoji, String name) {
     return InkWell(
       onTap: () {
-        Navigator.pop(context);
+        Navigator.pop(sheetContext);
         notify('$name selected (Gift service not connected)');
       },
       child: Column(
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 29)),
+          Text(emoji, style: TextStyle(fontSize: 29)),
           Text(
             name,
-            style: const TextStyle(color: Colors.white70, fontSize: 11),
+            style: TextStyle(color: Colors.white70, fontSize: 11),
           ),
         ],
       ),
@@ -1064,21 +1014,21 @@ class _RoomScreenState extends State<RoomScreen> {
   void openTreasure() {
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: card,
-          title: const Text(
+          title: Text(
             'Treasure Chest',
             style: TextStyle(color: Colors.white),
           ),
-          content: const Text(
+          content: Text(
             'Treasure Chest is ready for future reward integration.',
             style: TextStyle(color: Colors.white70),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text('Close'),
             ),
           ],
         );
@@ -1086,45 +1036,41 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  // GAME
   void openGame() {
     showModalBottomSheet(
       context: context,
       backgroundColor: card,
-      builder: (context) {
+      builder: (sheetContext) {
         return SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(
                   'Room Games',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                  ),
+                  style: TextStyle(color: Colors.white, fontSize: 18),
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.casino, color: Colors.white),
-                title: const Text(
+                leading: Icon(Icons.casino, color: Colors.white),
+                title: Text(
                   'Dice Game',
                   style: TextStyle(color: Colors.white),
                 ),
                 onTap: () {
-                  Navigator.pop(context);
+                  Navigator.pop(sheetContext);
                   notify('Dice Game selected');
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.quiz, color: Colors.white),
-                title: const Text(
+                leading: Icon(Icons.quiz, color: Colors.white),
+                title: Text(
                   'Quiz Game',
                   style: TextStyle(color: Colors.white),
                 ),
                 onTap: () {
-                  Navigator.pop(context);
+                  Navigator.pop(sheetContext);
                   notify('Quiz Game selected');
                 },
               ),
@@ -1135,31 +1081,29 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  // ROOM INFO
   void openRoomInfo() {
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: card,
           title: Text(
             roomName,
-            style: const TextStyle(color: Colors.white),
+            style: TextStyle(color: Colors.white),
           ),
           content: Text(
             'Room ID: $roomId\n'
+            'Category: $roomCategory\n'
             'Seats: $seatCount\n'
             'Members: ${occupiedSeats.length}\n'
+            'Password: ${isPasswordProtected ? "Protected" : "No password"}\n'
             'Status: ${isLocked ? "Locked" : "Open"}',
-            style: const TextStyle(
-              color: Colors.white70,
-              height: 1.8,
-            ),
+            style: TextStyle(color: Colors.white70, height: 1.8),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text('Close'),
             ),
           ],
         );
@@ -1167,32 +1111,31 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  // LEAVE ROOM
   void confirmLeave() {
     showDialog(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: card,
-          title: const Text(
+          title: Text(
             'Leave Room?',
             style: TextStyle(color: Colors.white),
           ),
-          content: const Text(
+          content: Text(
             'Are you sure you want to leave this room?',
             style: TextStyle(color: Colors.white70),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+              child: Text('Cancel'),
             ),
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
                 Navigator.pop(context);
               },
-              child: const Text(
+              child: Text(
                 'Leave',
                 style: TextStyle(color: Colors.redAccent),
               ),
