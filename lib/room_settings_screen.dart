@@ -1,8 +1,37 @@
 
 import 'package:flutter/material.dart';
 
+class RoomSettingsData {
+  final String roomName;
+  final String announcement;
+  final int seatCount;
+  final String password;
+  final bool isLocked;
+
+  const RoomSettingsData({
+    required this.roomName,
+    required this.announcement,
+    required this.seatCount,
+    required this.password,
+    required this.isLocked,
+  });
+}
+
 class RoomSettingsScreen extends StatefulWidget {
-  const RoomSettingsScreen({super.key});
+  final String initialRoomName;
+  final String initialAnnouncement;
+  final int initialSeatCount;
+  final String initialPassword;
+  final bool initialIsLocked;
+
+  const RoomSettingsScreen({
+    super.key,
+    this.initialRoomName = 'Ador3 Voice Party',
+    this.initialAnnouncement = 'Welcome to Ador3 Voice Party!',
+    this.initialSeatCount = 16,
+    this.initialPassword = '',
+    this.initialIsLocked = false,
+  });
 
   @override
   State<RoomSettingsScreen> createState() =>
@@ -15,15 +44,30 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
   static const cardPurple = Color(0xFF2B1944);
   static const lightPurple = Color(0xFFC77DFF);
 
-  final roomNameController =
-      TextEditingController(text: 'My Voice Room');
-  final announcementController =
-      TextEditingController(text: 'Welcome to my room!');
-  final passwordController = TextEditingController();
+  late final TextEditingController roomNameController;
+  late final TextEditingController announcementController;
+  late final TextEditingController passwordController;
 
-  int selectedSeats = 16;
-  bool isLocked = false;
+  late int selectedSeats;
+  late bool isLocked;
   bool passwordVisible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    roomNameController =
+        TextEditingController(text: widget.initialRoomName);
+    announcementController =
+        TextEditingController(text: widget.initialAnnouncement);
+    passwordController =
+        TextEditingController(text: widget.initialPassword);
+
+    selectedSeats = [8, 10, 16, 20, 30]
+            .contains(widget.initialSeatCount)
+        ? widget.initialSeatCount
+        : 16;
+    isLocked = widget.initialIsLocked;
+  }
 
   @override
   void dispose() {
@@ -113,6 +157,28 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: purple),
         ),
+      ),
+    );
+  }
+
+  void saveSettings() {
+    if (roomNameController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter room name'),
+        ),
+      );
+      return;
+    }
+
+    Navigator.pop(
+      context,
+      RoomSettingsData(
+        roomName: roomNameController.text.trim(),
+        announcement: announcementController.text.trim(),
+        seatCount: selectedSeats,
+        password: passwordController.text,
+        isLocked: isLocked,
       ),
     );
   }
@@ -208,10 +274,7 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
             ),
             const SizedBox(height: 22),
 
-            sectionTitle(
-              'Microphone Seats',
-              Icons.mic,
-            ),
+            sectionTitle('Microphone Seats', Icons.mic),
             settingsCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -239,11 +302,8 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
                               ? purple
                               : Colors.white12,
                         ),
-                        labelStyle: TextStyle(
+                        labelStyle: const TextStyle(
                           color: Colors.white,
-                          fontWeight: selected
-                              ? FontWeight.bold
-                              : FontWeight.normal,
                         ),
                         onSelected: (_) {
                           setState(() {
@@ -271,10 +331,7 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
             ),
             const SizedBox(height: 22),
 
-            sectionTitle(
-              'Room Privacy',
-              Icons.security,
-            ),
+            sectionTitle('Room Privacy', Icons.security),
             settingsCard(
               child: SwitchListTile(
                 contentPadding: EdgeInsets.zero,
@@ -322,24 +379,7 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
                     borderRadius: BorderRadius.circular(15),
                   ),
                 ),
-                onPressed: () {
-                  if (roomNameController.text.trim().isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Please enter room name'),
-                      ),
-                    );
-                    return;
-                  }
-
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Room settings saved in this demo',
-                      ),
-                    ),
-                  );
-                },
+                onPressed: saveSettings,
                 icon: const Icon(Icons.save_rounded),
                 label: const Text(
                   'Save Settings',
