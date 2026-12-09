@@ -12,9 +12,10 @@ import 'followers_screen.dart';
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
-  static const purple = Color(0xFF8B35FF);
-  static const lightPurple = Color(0xFFC77DFF);
-  static const cardPurple = Color(0xFF2B1944);
+  static const Color purple = Color(0xFF8B35FF);
+  static const Color lightPurple = Color(0xFFC77DFF);
+  static const Color cardPurple = Color(0xFF2B1944);
+  static const Color darkPurple = Color(0xFF160B2B);
 
   void openPage(BuildContext context, Widget page) {
     Navigator.push(
@@ -26,17 +27,22 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF160B2B),
+      backgroundColor: darkPurple,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF160B2B),
-        title: const Text('My Profile'),
+        backgroundColor: darkPurple,
+        title: const Text(
+          'My Profile',
+          style: TextStyle(color: Colors.white),
+        ),
         actions: [
           IconButton(
-            onPressed: () => openPage(
-              context,
-              const SettingsScreen(),
+            onPressed: () {
+              openPage(context, const SettingsScreen());
+            },
+            icon: const Icon(
+              Icons.settings_outlined,
+              color: Colors.white,
             ),
-            icon: const Icon(Icons.settings_outlined),
           ),
         ],
       ),
@@ -71,21 +77,9 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 25),
             Row(
               children: [
-                _stat(
-                  context,
-                  '0',
-                  'Followers',
-                ),
-                _stat(
-                  context,
-                  '0',
-                  'Following',
-                ),
-                _stat(
-                  context,
-                  '1',
-                  'Level',
-                ),
+                _stat(context, '0', 'Followers'),
+                _stat(context, '0', 'Following'),
+                _stat(context, '1', 'Level'),
               ],
             ),
             const SizedBox(height: 25),
@@ -99,7 +93,10 @@ class ProfileScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [purple, Color(0xFF5120A0)],
+                    colors: [
+                      purple,
+                      Color(0xFF5120A0),
+                    ],
                   ),
                   borderRadius: BorderRadius.circular(18),
                 ),
@@ -196,7 +193,9 @@ class ProfileScreen extends StatelessWidget {
             ),
             Text(
               label,
-              style: const TextStyle(color: Colors.white60),
+              style: const TextStyle(
+                color: Colors.white60,
+              ),
             ),
           ],
         ),
@@ -216,7 +215,10 @@ class ProfileScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
       ),
       child: ListTile(
-        leading: Icon(icon, color: lightPurple),
+        leading: Icon(
+          icon,
+          color: lightPurple,
+        ),
         title: Text(
           title,
           style: const TextStyle(color: Colors.white),
