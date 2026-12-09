@@ -25,7 +25,13 @@ class RoomScreen extends StatefulWidget {
 
 class _RoomScreenState extends State<RoomScreen> {
   late int seatCount;
+
+  String roomName = 'Ador3 Voice Party';
+  String announcement = 'Welcome to Ador3 Voice Party!';
+  String roomPassword = '';
+
   bool micOn = false;
+  bool isLocked = false;
 
   final List<int> seatOptions = [8, 10, 16, 20, 30];
 
@@ -44,18 +50,36 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  void openRoomSettings() {
+  Future<void> openRoomSettings() async {
     if (!widget.isHost) {
       showMessage('Only the room host can open settings');
       return;
     }
 
-    Navigator.push(
+    final result = await Navigator.push<RoomSettingsData>(
       context,
       MaterialPageRoute(
-        builder: (_) => const RoomSettingsScreen(),
+        builder: (_) => RoomSettingsScreen(
+          initialRoomName: roomName,
+          initialAnnouncement: announcement,
+          initialSeatCount: seatCount,
+          initialPassword: roomPassword,
+          initialIsLocked: isLocked,
+        ),
       ),
     );
+
+    if (!mounted || result == null) return;
+
+    setState(() {
+      roomName = result.roomName;
+      announcement = result.announcement;
+      seatCount = result.seatCount;
+      roomPassword = result.password;
+      isLocked = result.isLocked;
+    });
+
+    showMessage('Room settings updated');
   }
 
   void openRoomMembers() {
@@ -136,26 +160,49 @@ class _RoomScreenState extends State<RoomScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Ador3 Voice Party',
-                          style: TextStyle(
+                          roomName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        SizedBox(height: 5),
-                        Text(
+                        const SizedBox(height: 5),
+                        const Text(
                           'Room ID: 100001',
                           style: TextStyle(
                             color: Colors.white70,
                             fontSize: 12,
                           ),
                         ),
+                        if (isLocked)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 5),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.lock,
+                                  color: Colors.amber,
+                                  size: 13,
+                                ),
+                                SizedBox(width: 4),
+                                Text(
+                                  'Locked Room',
+                                  style: TextStyle(
+                                    color: Colors.amber,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -168,6 +215,7 @@ class _RoomScreenState extends State<RoomScreen> {
               ),
             ),
             const SizedBox(height: 12),
+
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
@@ -222,6 +270,7 @@ class _RoomScreenState extends State<RoomScreen> {
               ),
             ),
             const SizedBox(height: 10),
+
             Expanded(
               child: GridView.builder(
                 padding: const EdgeInsets.symmetric(
@@ -241,6 +290,7 @@ class _RoomScreenState extends State<RoomScreen> {
                 },
               ),
             ),
+
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 14),
               padding: const EdgeInsets.all(11),
@@ -249,17 +299,21 @@ class _RoomScreenState extends State<RoomScreen> {
                 color: roomCardPurple,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.campaign,
                     color: roomLightPurple,
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Welcome to Ador3 Voice Party!',
-                      style: TextStyle(
+                      announcement.isEmpty
+                          ? 'No room announcement'
+                          : announcement,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 12,
                       ),
@@ -269,6 +323,7 @@ class _RoomScreenState extends State<RoomScreen> {
               ),
             ),
             const SizedBox(height: 12),
+
             Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: 12,
