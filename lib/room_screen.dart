@@ -57,6 +57,15 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
+  void openRoomMembers() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const RoomMembersScreen(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -73,6 +82,12 @@ class _RoomScreenState extends State<RoomScreen> {
         ),
         actions: [
           IconButton(
+            tooltip: 'Room Members',
+            onPressed: openRoomMembers,
+            icon: const Icon(Icons.groups),
+          ),
+          IconButton(
+            tooltip: 'Room Settings',
             onPressed: openRoomSettings,
             icon: const Icon(Icons.settings),
           ),
