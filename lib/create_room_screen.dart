@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'room_screen.dart';
 
 class CreateRoomScreen extends StatefulWidget {
   const CreateRoomScreen({super.key});
@@ -19,6 +20,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
 
   static const purple = Color(0xFF8B35FF);
   static const cardPurple = Color(0xFF2B1944);
+  static const darkPurple = Color(0xFF160B2B);
 
   @override
   void dispose() {
@@ -67,12 +69,33 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
     );
   }
 
+  void createRoom() {
+    if (roomNameController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a room name'),
+        ),
+      );
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => RoomScreen(
+          initialSeatCount: selectedSeats,
+          isHost: true,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF160B2B),
+      backgroundColor: darkPurple,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF160B2B),
+        backgroundColor: darkPurple,
         title: const Text(
           'Create Room',
           style: TextStyle(fontWeight: FontWeight.bold),
@@ -134,13 +157,16 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                 'Entertainment',
               ].map((category) {
                 final selected = selectedCategory == category;
+
                 return ChoiceChip(
                   label: Text(category),
                   selected: selected,
                   selectedColor: purple,
                   backgroundColor: cardPurple,
                   labelStyle: TextStyle(
-                    color: selected ? Colors.white : Colors.white70,
+                    color: selected
+                        ? Colors.white
+                        : Colors.white70,
                   ),
                   onSelected: (_) {
                     setState(() {
@@ -158,13 +184,16 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
               runSpacing: 10,
               children: [8, 10, 16, 20, 30].map((seat) {
                 final selected = selectedSeats == seat;
+
                 return ChoiceChip(
                   label: Text('$seat Seats'),
                   selected: selected,
                   selectedColor: purple,
                   backgroundColor: cardPurple,
                   labelStyle: TextStyle(
-                    color: selected ? Colors.white : Colors.white70,
+                    color: selected
+                        ? Colors.white
+                        : Colors.white70,
                     fontWeight: FontWeight.bold,
                   ),
                   onSelected: (_) {
@@ -205,24 +234,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                onPressed: () {
-                  if (roomNameController.text.trim().isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Please enter a room name'),
-                      ),
-                    );
-                    return;
-                  }
-
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        'Room details ready! $selectedSeats seats selected.',
-                      ),
-                    ),
-                  );
-                },
+                onPressed: createRoom,
               ),
             ),
           ],
