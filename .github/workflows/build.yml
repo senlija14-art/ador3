@@ -7,9 +7,6 @@ on:
       - main
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,7 +15,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Java 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -30,128 +27,94 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Fix Package Name and SDK
+      - name: Check Flutter
+        run: flutter --version
+
+      - name: Check Project Manifest
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
+          import yaml
 
           p = Path("pubspec.yaml")
-          lines = p.read_text().splitlines()
+          if not p.exists():
+              raise SystemExit("ERROR: pubspec.yaml not found")
 
-          for i, line in enumerate(lines):
-              if re.match(r"^name\s*:", line):
-                  lines[i] = "name: ador3"
-                  break
-          else:
-              lines.insert(0, "name: ador3")
+          data = yaml.safe_load(p.read_text())
+          if not isinstance(data, dict):
+              raise SystemExit("ERROR: Invalid pubspec.yaml")
 
-          env_index = next(
-              (i for i, line in enumerate(lines)
-               if line.strip() == "environment:"),
-              None
-          )
+          if data.get("name") != "ador3":
+              raise SystemExit("ERROR: Project name must be ador3")
 
-          if env_index is None:
-              lines.extend([
-                  "",
-                  "environment:",
-                  "  sdk: '>=3.4.0 <4.0.0'"
-              ])
-          else:
-              end = len(lines)
-              for i in range(env_index + 1, len(lines)):
-                  if lines[i] and not lines[i][0].isspace() and not lines[i].startswith("#"):
-                      end = i
-                      break
+          if "flutter" not in data.get("dependencies", {}):
+              raise SystemExit("ERROR: Flutter dependency is missing")
 
-              sdk_index = next(
-                  (i for i in range(env_index + 1, end)
-                   if re.match(r"^\s+sdk\s*:", lines[i])),
-                  None
-              )
-
-              if sdk_index is None:
-                  lines.insert(
-                      env_index + 1,
-                      "  sdk: '>=3.4.0 <4.0.0'"
-                  )
-              else:
-                  lines[sdk_index] = "  sdk: '>=3.4.0 <4.0.0'"
-
-          p.write_text("\n".join(lines) + "\n")
-          print("Package name and SDK constraint fixed.")
+          print("pubspec.yaml is valid")
           PY
 
       - name: Create Android Project Files
         run: flutter create --platforms=android --org com.example --no-pub .
 
-      - name: Configure Firebase
-        run: |
-          cp google-services.json android/app/google-services.json
-          python3 - <<'PY'
-          from pathlib import Path
-
-          settings = next(Path("android").glob("settings.gradle*"))
-          app = Path("android/app/build.gradle.kts")
-          if not app.exists():
-              app = Path("android/app/build.gradle")
-
-          s = settings.read_text()
-          a = app.read_text()
-
-          if settings.suffix == ".kts":
-              plugin = '    id("com.google.gms.google-services") version "4.4.4" apply false\n'
-              app_plugin = '    id("com.google.gms.google-services")\n'
-          else:
-              plugin = "    id 'com.google.gms.google-services' version '4.4.4' apply false\n"
-              app_plugin = "    id 'com.google.gms.google-services'\n"
-
-          if "com.google.gms.google-services" not in s:
-              s = s.replace("plugins {", "plugins {\n" + plugin, 1)
-
-          if "com.google.gms.google-services" not in a:
-              a = a.replace("plugins {", "plugins {\n" + app_plugin, 1)
-
-          settings.write_text(s)
-          app.write_text(a)
-          PY
-
-      - name: Get Dependencies
-        run: flutter pub get
-
-      - name: Fix ZEGO Gradle Repository
+      - name: Set Android Compile SDK
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
 
-          root = Path.home() / ".pub-cache/hosted/pub.dev"
-          fixed = 0
+          p = Path("android/app/build.gradle.kts")
+          if not p.exists():
+              raise SystemExit("ERROR: build.gradle.kts not found")
 
-          for package in root.glob("zego_*"):
-              android = package / "android"
-              if not android.exists():
-                  continue
+          s = p.read_text()
+          s, count = re.subn(
+              r'compileSdk\s*=\s*flutter\.compileSdkVersion',
+              'compileSdk = 35',
+              s
+          )
 
-              for file in android.rglob("*"):
-                  if file.suffix not in (".gradle", ".kts"):
-                      continue
+          if count == 0:
+              s, count = re.subn(
+                  r'compileSdk\s*=\s*\d+',
+                  'compileSdk = 35',
+                  s
+              )
 
-                  content = file.read_text()
-                  updated = re.sub(
-                      r"\bjcenter\s*\(\s*\)",
-                      "mavenCentral()",
-                      content
-                  )
+          if count == 0:
+              raise SystemExit("ERROR: Could not set compileSdk")
 
-                  if updated != content:
-                      file.write_text(updated)
-                      print("Fixed:", file)
-                      fixed += 1
-
-          print("ZEGO Gradle files fixed:", fixed)
+          p.write_text(s)
+          print("compileSdk set to 35")
           PY
+
+      - name: Configure Firebase
+        run: |
+          if [ -f google-services.json ]; then
+            mkdir -p android/app
+            cp google-services.json android/app/google-services.json
+            echo "Firebase configuration copied"
+          else
+            echo "WARNING: google-services.json not found"
+          fi
+
+      - name: Fix Android Gradle Repositories
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          for p in Path("android").rglob("*.gradle"):
+              s = p.read_text()
+              s = s.replace("jcenter()", "mavenCentral()")
+              p.write_text(s)
+
+          for p in Path("android").rglob("*.gradle.kts"):
+              s = p.read_text()
+              s = s.replace("jcenter()", "mavenCentral()")
+              p.write_text(s)
+          PY
+
+      - name: Get Flutter Dependencies
+        run: flutter pub get
 
       - name: Build Release APK
         run: flutter build apk --release
@@ -159,5 +122,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Ador3-APK
+          name: Ador3-Release-APK
           path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
