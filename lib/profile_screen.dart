@@ -30,9 +30,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> changeProfilePicture() async {
     try {
-      final picker = ImagePicker();
-
-      final XFile? image = await picker.pickImage(
+      final XFile? image = await ImagePicker().pickImage(
         source: ImageSource.gallery,
         imageQuality: 85,
       );
@@ -90,7 +88,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             const SizedBox(height: 15),
 
-            // Profile Picture
             GestureDetector(
               onTap: changeProfilePicture,
               child: Stack(
@@ -152,6 +149,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               'ID: 10000001',
               style: TextStyle(color: Colors.white60),
             ),
+
             const SizedBox(height: 25),
 
             Row(
