@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'room_settings_screen.dart';
+import 'room_members_screen.dart';
 
 const Color roomPurple = Color(0xFF8B35FF);
 const Color roomDarkPurple = Color(0xFF160B2B);
