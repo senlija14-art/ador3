@@ -67,41 +67,47 @@ class _MainScreenState extends State<MainScreen> {
           children: pages,
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: const Color(0xFF211238),
-        indicatorColor: purple.withOpacity(0.30),
-        selectedIndex: selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home, color: lightPurple),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.groups_outlined),
-            selectedIcon: Icon(Icons.groups, color: lightPurple),
-            label: 'Party',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.mic_none),
-            selectedIcon: Icon(Icons.mic, color: lightPurple),
-            label: 'Live',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.mail_outline),
-            selectedIcon: Icon(Icons.mail, color: lightPurple),
-            label: 'Inbox',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person, color: lightPurple),
-            label: 'Profile',
-          ),
-        ],
-      ),
+
+      // Hide bottom navigation on Live Room
+      bottomNavigationBar: selectedIndex == 2
+          ? null
+          : NavigationBar(
+              backgroundColor: const Color(0xFF211238),
+              indicatorColor: purple.withOpacity(0.30),
+              selectedIndex: selectedIndex,
+              onDestinationSelected: (index) {
+                setState(() {
+                  selectedIndex = index;
+                });
+              },
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home, color: lightPurple),
+                  label: 'Home',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.groups_outlined),
+                  selectedIcon: Icon(Icons.groups, color: lightPurple),
+                  label: 'Party',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.mic_none),
+                  selectedIcon: Icon(Icons.mic, color: lightPurple),
+                  label: 'Live',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.mail_outline),
+                  selectedIcon: Icon(Icons.mail, color: lightPurple),
+                  label: 'Inbox',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.person_outline),
+                  selectedIcon: Icon(Icons.person, color: lightPurple),
+                  label: 'Profile',
+                ),
+              ],
+            ),
     );
   }
 }
