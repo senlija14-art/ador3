@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'room_screen.dart';
+import 'create_room_screen.dart';
 import 'notification_screen.dart';
 import 'recharge_screen.dart';
 import 'search_screen.dart';
@@ -48,18 +49,14 @@ class HomeScreen extends StatelessWidget {
                         ),
                       );
                     },
-                    icon: const Icon(
-                      Icons.search,
-                      color: Colors.white,
-                    ),
+                    icon: const Icon(Icons.search, color: Colors.white),
                   ),
                   IconButton(
                     onPressed: () {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) =>
-                              const NotificationScreen(),
+                          builder: (_) => const NotificationScreen(),
                         ),
                       );
                     },
@@ -73,8 +70,7 @@ class HomeScreen extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) =>
-                              const RechargeScreen(),
+                          builder: (_) => const RechargeScreen(),
                         ),
                       );
                     },
@@ -109,10 +105,7 @@ class HomeScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(22),
                   gradient: const LinearGradient(
-                    colors: [
-                      homePurple,
-                      Color(0xFF5120A0),
-                    ],
+                    colors: [homePurple, Color(0xFF5120A0)],
                   ),
                 ),
                 child: const Column(
@@ -158,7 +151,7 @@ class HomeScreen extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => const RoomScreen(),
+                          builder: (_) => const CreateRoomScreen(),
                         ),
                       );
                     },
@@ -217,9 +210,7 @@ class HomeScreen extends StatelessWidget {
                           const SizedBox(height: 5),
                           const Text(
                             'Tap to enter',
-                            style: TextStyle(
-                              color: Colors.white60,
-                            ),
+                            style: TextStyle(color: Colors.white60),
                           ),
                         ],
                       ),
