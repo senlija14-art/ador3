@@ -1,5 +1,8 @@
 
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+
 import 'wallet_screen.dart';
 import 'settings_screen.dart';
 import 'edit_profile_screen.dart';
@@ -10,13 +13,45 @@ import 'support_screen.dart';
 import 'followers_screen.dart';
 import 'my_rooms_screen.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
   static const Color purple = Color(0xFF8B35FF);
   static const Color lightPurple = Color(0xFFC77DFF);
   static const Color cardPurple = Color(0xFF2B1944);
   static const Color darkPurple = Color(0xFF160B2B);
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  String? profileImagePath;
+
+  Future<void> changeProfilePicture() async {
+    try {
+      final picker = ImagePicker();
+
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+      );
+
+      if (image != null && mounted) {
+        setState(() {
+          profileImagePath = image.path;
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('ছবি নির্বাচন করা যায়নি। আবার চেষ্টা করো।'),
+        ),
+      );
+    }
+  }
 
   void openPage(BuildContext context, Widget page) {
     Navigator.push(
@@ -54,15 +89,55 @@ class ProfileScreen extends StatelessWidget {
         child: Column(
           children: [
             const SizedBox(height: 15),
-            const CircleAvatar(
-              radius: 55,
-              backgroundColor: ProfileScreen.purple,
-              child: Icon(
-                Icons.person,
-                size: 65,
-                color: Colors.white,
+
+            // Profile Picture
+            GestureDetector(
+              onTap: changeProfilePicture,
+              child: Stack(
+                children: [
+                  CircleAvatar(
+                    radius: 55,
+                    backgroundColor: ProfileScreen.purple,
+                    backgroundImage: profileImagePath != null
+                        ? FileImage(File(profileImagePath!))
+                        : null,
+                    child: profileImagePath == null
+                        ? const Icon(
+                            Icons.person,
+                            size: 65,
+                            color: Colors.white,
+                          )
+                        : null,
+                  ),
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: const BoxDecoration(
+                        color: ProfileScreen.lightPurple,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.camera_alt,
+                        color: Colors.white,
+                        size: 18,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
+
+            const SizedBox(height: 8),
+            const Text(
+              'Tap photo to change',
+              style: TextStyle(
+                color: Colors.white54,
+                fontSize: 12,
+              ),
+            ),
+
             const SizedBox(height: 15),
             const Text(
               'Ador3 User',
@@ -78,6 +153,7 @@ class ProfileScreen extends StatelessWidget {
               style: TextStyle(color: Colors.white60),
             ),
             const SizedBox(height: 25),
+
             Row(
               children: [
                 _stat(context, '0', 'Followers'),
@@ -85,7 +161,9 @@ class ProfileScreen extends StatelessWidget {
                 _stat(context, '1', 'Level'),
               ],
             ),
+
             const SizedBox(height: 25),
+
             InkWell(
               onTap: () {
                 openPage(context, const WalletScreen());
@@ -128,6 +206,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
             ),
+
             const SizedBox(height: 20),
 
             _option(
