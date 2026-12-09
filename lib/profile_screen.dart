@@ -8,6 +8,7 @@ import 'vip_screen.dart';
 import 'ranking_screen.dart';
 import 'support_screen.dart';
 import 'followers_screen.dart';
+import 'my_rooms_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -128,6 +129,12 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
+
+            _option(
+              Icons.meeting_room,
+              'My Rooms',
+              () => openPage(context, const MyRoomsScreen()),
+            ),
             _option(
               Icons.edit,
               'Edit Profile',
