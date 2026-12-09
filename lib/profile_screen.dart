@@ -6,6 +6,7 @@ import 'edit_profile_screen.dart';
 import 'gifts_screen.dart';
 import 'vip_screen.dart';
 import 'ranking_screen.dart';
+import 'support_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -119,55 +120,37 @@ class ProfileScreen extends StatelessWidget {
             _option(
               Icons.edit,
               'Edit Profile',
-              () => openPage(
-                context,
-                const EditProfileScreen(),
-              ),
+              () => openPage(context, const EditProfileScreen()),
             ),
             _option(
               Icons.account_balance_wallet,
               'My Wallet',
-              () => openPage(
-                context,
-                const WalletScreen(),
-              ),
+              () => openPage(context, const WalletScreen()),
             ),
             _option(
               Icons.card_giftcard,
               'My Gifts',
-              () => openPage(
-                context,
-                const GiftsScreen(),
-              ),
+              () => openPage(context, const GiftsScreen()),
             ),
             _option(
               Icons.workspace_premium,
               'VIP Center',
-              () => openPage(
-                context,
-                const VipScreen(),
-              ),
+              () => openPage(context, const VipScreen()),
             ),
             _option(
               Icons.emoji_events,
               'Level & Ranking',
-              () => openPage(
-                context,
-                const RankingScreen(),
-              ),
+              () => openPage(context, const RankingScreen()),
             ),
             _option(
               Icons.settings,
               'Settings',
-              () => openPage(
-                context,
-                const SettingsScreen(),
-              ),
+              () => openPage(context, const SettingsScreen()),
             ),
             _option(
               Icons.help_outline,
               'Help & Support',
-              () {},
+              () => openPage(context, const SupportScreen()),
             ),
           ],
         ),
