@@ -24,9 +24,6 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Check Java Version
-        run: java -version
-
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -34,7 +31,37 @@ jobs:
           cache: true
 
       - name: Create Android Project Files
-        run: flutter create --platforms=android .
+        run: flutter create --platforms=android --org com.example .
+
+      - name: Configure Firebase
+        run: |
+          cp google-services.json android/app/google-services.json
+          python3 - <<'PY'
+          from pathlib import Path
+
+          settings = next(Path("android").glob("settings.gradle*"))
+          app = Path("android/app/build.gradle.kts")
+          if not app.exists():
+              app = Path("android/app/build.gradle")
+
+          s = settings.read_text()
+          a = app.read_text()
+
+          if settings.suffix == ".kts":
+              plugin = '    id("com.google.gms.google-services") version "4.4.4" apply false\n'
+              app_plugin = '    id("com.google.gms.google-services")\n'
+          else:
+              plugin = "    id 'com.google.gms.google-services' version '4.4.4' apply false\n"
+              app_plugin = "    id 'com.google.gms.google-services'\n"
+
+          if "com.google.gms.google-services" not in s:
+              s = s.replace("plugins {", "plugins {\n" + plugin, 1)
+          if "com.google.gms.google-services" not in a:
+              a = a.replace("plugins {", "plugins {\n" + app_plugin, 1)
+
+          settings.write_text(s)
+          app.write_text(a)
+          PY
 
       - name: Get Dependencies
         run: flutter pub get
