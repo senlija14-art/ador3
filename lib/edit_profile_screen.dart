@@ -1,5 +1,8 @@
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -14,8 +17,57 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       TextEditingController(text: 'Ador3 User');
   final bioController = TextEditingController();
 
+  final ImagePicker picker = ImagePicker();
+
+  String? profileImagePath;
+  String selectedGender = 'Not selected';
+
   static const purple = Color(0xFF8B35FF);
   static const cardPurple = Color(0xFF2B1944);
+  static const lightPurple = Color(0xFFC77DFF);
+
+  Future<void> changeProfilePhoto() async {
+    try {
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+      );
+
+      if (image != null && mounted) {
+        setState(() {
+          profileImagePath = image.path;
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('ছবি নির্বাচন করা যায়নি'),
+        ),
+      );
+    }
+  }
+
+  void saveProfile() {
+    final name = nameController.text.trim();
+
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter your name'),
+        ),
+      );
+      return;
+    }
+
+    Navigator.pop(context, {
+      'name': name,
+      'bio': bioController.text.trim(),
+      'gender': selectedGender,
+      'imagePath': profileImagePath,
+    });
+  }
 
   @override
   void dispose() {
@@ -28,65 +80,149 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF160B2B),
+
       appBar: AppBar(
         backgroundColor: const Color(0xFF160B2B),
+        foregroundColor: Colors.white,
         title: const Text('Edit Profile'),
         actions: [
           TextButton(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Profile editing is a UI demo'),
-                ),
-              );
-            },
+            onPressed: saveProfile,
             child: const Text(
               'Save',
-              style: TextStyle(color: Color(0xFFC77DFF)),
+              style: TextStyle(
+                color: lightPurple,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
       ),
+
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Center(
-            child: CircleAvatar(
-              radius: 55,
-              backgroundColor: purple,
-              child: Icon(
-                Icons.person,
-                size: 65,
-                color: Colors.white,
+          Center(
+            child: GestureDetector(
+              onTap: changeProfilePhoto,
+              child: Stack(
+                children: [
+                  CircleAvatar(
+                    radius: 55,
+                    backgroundColor: purple,
+                    backgroundImage: profileImagePath != null
+                        ? FileImage(File(profileImagePath!))
+                        : null,
+                    child: profileImagePath == null
+                        ? const Icon(
+                            Icons.person,
+                            size: 65,
+                            color: Colors.white,
+                          )
+                        : null,
+                  ),
+
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: const BoxDecoration(
+                        color: lightPurple,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.camera_alt,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
+
           const SizedBox(height: 12),
-          const Center(
-            child: Text(
-              'Change Profile Photo',
-              style: TextStyle(color: Color(0xFFC77DFF)),
+
+          Center(
+            child: GestureDetector(
+              onTap: changeProfilePhoto,
+              child: const Text(
+                'Change Profile Photo',
+                style: TextStyle(
+                  color: lightPurple,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ),
+
           const SizedBox(height: 30),
+
           _label('Display Name'),
           _field(nameController, 'Enter your name'),
+
           const SizedBox(height: 20),
+
           _label('Bio'),
           _field(
             bioController,
             'Write something about yourself',
             maxLines: 3,
           ),
+
           const SizedBox(height: 20),
+
           _label('User ID'),
           _info('10000001'),
+
           const SizedBox(height: 20),
+
           _label('Country'),
           _info('Bangladesh'),
+
           const SizedBox(height: 20),
+
           _label('Gender'),
-          _info('Not selected'),
+          DropdownButtonFormField<String>(
+            value: selectedGender,
+            dropdownColor: cardPurple,
+            style: const TextStyle(color: Colors.white),
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: cardPurple,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+            ),
+            items: const [
+              DropdownMenuItem(
+                value: 'Not selected',
+                child: Text('Not selected'),
+              ),
+              DropdownMenuItem(
+                value: 'Male',
+                child: Text('Male'),
+              ),
+              DropdownMenuItem(
+                value: 'Female',
+                child: Text('Female'),
+              ),
+              DropdownMenuItem(
+                value: 'Other',
+                child: Text('Other'),
+              ),
+            ],
+            onChanged: (value) {
+              if (value != null) {
+                setState(() {
+                  selectedGender = value;
+                });
+              }
+            },
+          ),
         ],
       ),
     );
