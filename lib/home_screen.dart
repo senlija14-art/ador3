@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'room_screen.dart';
 import 'notification_screen.dart';
 import 'recharge_screen.dart';
+import 'search_screen.dart';
 
 const Color homePurple = Color(0xFF8B35FF);
 const Color homeDark = Color(0xFF160B2B);
@@ -38,6 +39,20 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
+                  IconButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const SearchScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(
+                      Icons.search,
+                      color: Colors.white,
+                    ),
+                  ),
                   IconButton(
                     onPressed: () {
                       Navigator.push(
