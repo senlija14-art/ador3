@@ -42,6 +42,7 @@ jobs:
               raise SystemExit("ERROR: pubspec.yaml missing")
 
           data = yaml.safe_load(p.read_text())
+
           if data.get("name") != "ador3":
               raise SystemExit("ERROR: Project name must be ador3")
 
@@ -60,33 +61,35 @@ jobs:
           from pathlib import Path
           import re
 
-          files = [
+          candidates = [
               Path("android/app/build.gradle.kts"),
               Path("android/app/build.gradle")
           ]
-          p = next((x for x in files if x.exists()), None)
+
+          p = next((x for x in candidates if x.exists()), None)
 
           if p is None:
               raise SystemExit("Android app Gradle file missing")
 
-          lines = p.read_text().splitlines()
-          found = False
+          s = p.read_text()
 
-          for i, line in enumerate(lines):
-              if re.match(r'^\s*compileSdk(?:Version)?\s*(?:=|\s|\().*', line):
-                  indent = line[:len(line) - len(line.lstrip())]
-                  if p.suffix == ".kts":
-                      lines[i] = indent + "compileSdk = 36"
-                  else:
-                      lines[i] = indent + "compileSdkVersion 36"
-                  found = True
-                  break
+          if p.name.endswith(".gradle.kts"):
+              pattern = r'(?m)^(\s*)compileSdk(?:Version)?\s*(?:=|\s)\s*.*$'
+              replacement = r'\g<1>compileSdk = 36'
+              if re.search(pattern, s):
+                  s = re.sub(pattern, replacement, s, count=1)
+              else:
+                  s = re.sub(r'android\s*\{', 'android {\n    compileSdk = 36', s, count=1)
+          else:
+              pattern = r'(?m)^(\s*)compileSdk(?:Version)?\s*(?:=|\s)\s*.*$'
+              replacement = r'\g<1>compileSdkVersion 36'
+              if re.search(pattern, s):
+                  s = re.sub(pattern, replacement, s, count=1)
+              else:
+                  s = re.sub(r'android\s*\{', 'android {\n    compileSdkVersion 36', s, count=1)
 
-          if not found:
-              raise SystemExit("Could not set app compileSdk")
-
-          p.write_text("\n".join(lines) + "\n")
-          print("App compileSdk set to 36")
+          p.write_text(s)
+          print("App compile SDK set to 36")
           PY
 
       - name: Configure Firebase
@@ -102,39 +105,42 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          settings_files = list(Path("android").glob("settings.gradle*"))
+          settings_files = [
+              Path("android/settings.gradle.kts"),
+              Path("android/settings.gradle")
+          ]
+
           app_files = [
               Path("android/app/build.gradle.kts"),
               Path("android/app/build.gradle")
           ]
 
-          if not settings_files:
-              raise SystemExit("Android settings Gradle file missing")
-
-          settings = settings_files[0]
+          settings = next((p for p in settings_files if p.exists()), None)
           app = next((p for p in app_files if p.exists()), None)
 
-          if app is None:
-              raise SystemExit("Android app Gradle file missing")
+          if settings is None or app is None:
+              raise SystemExit("Android Gradle files missing")
 
           s = settings.read_text()
           a = app.read_text()
 
-          if settings.suffix == ".kts":
-              plugin = '    id("com.google.gms.google-services") version "4.4.4" apply false\n'
-              app_plugin = '    id("com.google.gms.google-services")\n'
-          else:
-              plugin = "    id 'com.google.gms.google-services' version '4.4.4' apply false\n"
-              app_plugin = "    id 'com.google.gms.google-services'\n"
-
           if "com.google.gms.google-services" not in s:
+              if settings.name.endswith(".kts"):
+                  plugin = '    id("com.google.gms.google-services") version "4.4.4" apply false\n'
+              else:
+                  plugin = "    id 'com.google.gms.google-services' version '4.4.4' apply false\n"
               s = s.replace("plugins {", "plugins {\n" + plugin, 1)
 
           if "com.google.gms.google-services" not in a:
+              if app.name.endswith(".kts"):
+                  app_plugin = '    id("com.google.gms.google-services")\n'
+              else:
+                  app_plugin = "    id 'com.google.gms.google-services'\n"
               a = a.replace("plugins {", "plugins {\n" + app_plugin, 1)
 
           settings.write_text(s)
           app.write_text(a)
+
           print("Firebase Gradle configuration completed")
           PY
 
@@ -153,58 +159,54 @@ jobs:
               raise SystemExit("Pub cache directory not found")
 
           changed = 0
-          jcenter_fixed = 0
 
-          for f in cache.rglob("*.gradle*"):
-              if not f.is_file():
+          for package in cache.iterdir():
+              android = package / "android"
+
+              if not android.is_dir():
                   continue
 
-              if "android" not in f.parts:
-                  continue
+              for filename in ("build.gradle", "build.gradle.kts"):
+                  f = android / filename
 
-              try:
-                  original = f.read_text()
-              except (UnicodeDecodeError, OSError):
-                  continue
-
-              updated = re.sub(
-                  r'\bjcenter\s*\(\s*\)',
-                  'mavenCentral()',
-                  original
-              )
-
-              lines = updated.splitlines()
-
-              for i, line in enumerate(lines):
-                  stripped = line.strip()
-
-                  if stripped.startswith("//") or not stripped:
+                  if not f.is_file():
                       continue
 
-                  if re.match(
-                      r'^compileSdk(?:Version)?\s*(?:=|\s|\().*',
-                      stripped
-                  ):
-                      indent = line[:len(line) - len(line.lstrip())]
+                  original = f.read_text()
+                  updated = re.sub(
+                      r'\bjcenter\s*\(\s*\)',
+                      'mavenCentral()',
+                      original
+                  )
 
-                      if f.name.endswith(".gradle.kts"):
-                          lines[i] = indent + "compileSdk = 36"
-                      else:
-                          lines[i] = indent + "compileSdkVersion 36"
+                  pattern = r'(?m)^(\s*)compileSdk(?:Version)?\s*(?:=|\s)\s*.*$'
 
-              updated = "\n".join(lines) + "\n"
+                  if filename.endswith(".kts"):
+                      replacement = r'\g<1>compileSdk = 36'
+                      new_line = "    compileSdk = 36"
+                  else:
+                      replacement = r'\g<1>compileSdkVersion 36'
+                      new_line = "    compileSdkVersion 36"
 
-              if updated != original:
-                  f.write_text(updated)
-                  changed += 1
+                  if re.search(pattern, updated):
+                      updated = re.sub(pattern, replacement, updated, count=1)
+                  elif re.search(r'\bandroid\s*\{', updated):
+                      updated = re.sub(
+                          r'\bandroid\s*\{',
+                          'android {\n' + new_line,
+                          updated,
+                          count=1
+                      )
+                  else:
+                      print("Skipped (no android block):", f)
+                      continue
 
-                  if "jcenter()" in original:
-                      jcenter_fixed += 1
+                  if updated != original:
+                      f.write_text(updated)
+                      changed += 1
+                      print("Updated:", f)
 
-                  print("Fixed:", f)
-
-          print("Updated Gradle files:", changed)
-          print("jcenter fixes:", jcenter_fixed)
+          print("Plugin Gradle files updated:", changed)
           PY
 
       - name: Build Release APK
