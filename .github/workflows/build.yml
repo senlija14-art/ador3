@@ -30,20 +30,61 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Fix Dart Package Name
+      - name: Fix Package Name and SDK
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
 
           p = Path("pubspec.yaml")
-          s = p.read_text()
-          s = re.sub(r"(?m)^name:.*$", "name: ador3", s, count=1)
-          p.write_text(s)
+          lines = p.read_text().splitlines()
+
+          for i, line in enumerate(lines):
+              if re.match(r"^name\s*:", line):
+                  lines[i] = "name: ador3"
+                  break
+          else:
+              lines.insert(0, "name: ador3")
+
+          env_index = next(
+              (i for i, line in enumerate(lines)
+               if line.strip() == "environment:"),
+              None
+          )
+
+          if env_index is None:
+              lines.extend([
+                  "",
+                  "environment:",
+                  "  sdk: '>=3.4.0 <4.0.0'"
+              ])
+          else:
+              end = len(lines)
+              for i in range(env_index + 1, len(lines)):
+                  if lines[i] and not lines[i][0].isspace() and not lines[i].startswith("#"):
+                      end = i
+                      break
+
+              sdk_index = next(
+                  (i for i in range(env_index + 1, end)
+                   if re.match(r"^\s+sdk\s*:", lines[i])),
+                  None
+              )
+
+              if sdk_index is None:
+                  lines.insert(
+                      env_index + 1,
+                      "  sdk: '>=3.4.0 <4.0.0'"
+                  )
+              else:
+                  lines[sdk_index] = "  sdk: '>=3.4.0 <4.0.0'"
+
+          p.write_text("\n".join(lines) + "\n")
+          print("Package name and SDK constraint fixed.")
           PY
 
       - name: Create Android Project Files
-        run: flutter create --platforms=android --org com.example .
+        run: flutter create --platforms=android --org com.example --no-pub .
 
       - name: Configure Firebase
         run: |
@@ -68,6 +109,7 @@ jobs:
 
           if "com.google.gms.google-services" not in s:
               s = s.replace("plugins {", "plugins {\n" + plugin, 1)
+
           if "com.google.gms.google-services" not in a:
               a = a.replace("plugins {", "plugins {\n" + app_plugin, 1)
 
@@ -92,13 +134,17 @@ jobs:
               if not android.exists():
                   continue
 
-              for file in android.rglob("*.gradle"):
+              for file in android.rglob("*"):
+                  if file.suffix not in (".gradle", ".kts"):
+                      continue
+
                   content = file.read_text()
                   updated = re.sub(
                       r"\bjcenter\s*\(\s*\)",
                       "mavenCentral()",
                       content
                   )
+
                   if updated != content:
                       file.write_text(updated)
                       print("Fixed:", file)
