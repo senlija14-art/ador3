@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'room_screen.dart';
+import 'notification_screen.dart';
 
 const Color homePurple = Color(0xFF8B35FF);
 const Color homeDark = Color(0xFF160B2B);
@@ -37,7 +38,15 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const Spacer(),
                   IconButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              const NotificationScreen(),
+                        ),
+                      );
+                    },
                     icon: const Icon(
                       Icons.notifications_none,
                       color: Colors.white,
