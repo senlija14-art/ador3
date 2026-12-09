@@ -54,32 +54,27 @@ jobs:
       - name: Create Android Project
         run: flutter create --platforms=android --org com.example --no-pub .
 
-      - name: Set Android Compile SDK 36
+      - name: Set App Compile SDK
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
 
-          p = Path("android/app/build.gradle.kts")
-          if not p.exists():
-              p = Path("android/app/build.gradle")
-
-          if not p.exists():
+          files = [
+              Path("android/app/build.gradle.kts"),
+              Path("android/app/build.gradle")
+          ]
+          p = next((x for x in files if x.exists()), None)
+          if p is None:
               raise SystemExit("Android app Gradle file missing")
 
           s = p.read_text()
-
           patterns = [
-              (r'compileSdk\s*=\s*flutter\.compileSdkVersion',
-               'compileSdk = 36'),
-              (r'compileSdkVersion\s+flutter\.compileSdkVersion',
-               'compileSdkVersion 36'),
-              (r'compileSdk\s+flutter\.compileSdkVersion',
-               'compileSdk 36'),
-              (r'compileSdk\s*=\s*\d+',
-               'compileSdk = 36'),
-              (r'compileSdkVersion\s+\d+',
-               'compileSdkVersion 36'),
+              (r'compileSdk\s*=\s*flutter\.compileSdkVersion', 'compileSdk = 36'),
+              (r'compileSdkVersion\s+flutter\.compileSdkVersion', 'compileSdkVersion 36'),
+              (r'compileSdk\s+flutter\.compileSdkVersion', 'compileSdk 36'),
+              (r'compileSdk\s*=\s*\d+', 'compileSdk = 36'),
+              (r'compileSdkVersion\s+\d+', 'compileSdkVersion 36'),
           ]
 
           for pattern, replacement in patterns:
@@ -87,7 +82,7 @@ jobs:
               if count:
                   break
           else:
-              raise SystemExit("Could not update app compileSdk")
+              raise SystemExit("Could not set app compileSdk")
 
           p.write_text(s)
           print("App compileSdk set to 36")
@@ -145,92 +140,73 @@ jobs:
       - name: Get Flutter Dependencies
         run: flutter pub get
 
-      - name: Repair ZEGO Android Gradle Files
+      - name: Fix Android Plugin Compile SDK
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
 
           cache = Path.home() / ".pub-cache" / "hosted" / "pub.dev"
-
           if not cache.exists():
               raise SystemExit("Pub cache directory not found")
 
-          fixed_jcenter = 0
-          fixed_zim = 0
+          changed = 0
+          jcenter_fixed = 0
 
-          for package in cache.glob("zego_*"):
-              android = package / "android"
-
-              if not android.exists():
+          for f in cache.glob("*/android/**/*.gradle*"):
+              if not f.is_file():
                   continue
 
-              for f in android.rglob("*"):
-                  if not f.is_file() or f.suffix not in (".gradle", ".kts"):
-                      continue
+              try:
+                  original = f.read_text()
+              except (UnicodeDecodeError, OSError):
+                  continue
 
-                  try:
-                      content = f.read_text()
-                  except UnicodeDecodeError:
-                      continue
+              updated = re.sub(
+                  r'\bjcenter\s*\(\s*\)',
+                  'mavenCentral()',
+                  original
+              )
 
-                  updated = re.sub(
-                      r'\bjcenter\s*\(\s*\)',
-                      'mavenCentral()',
-                      content
-                  )
+              updated = re.sub(
+                  r'(?m)^(\s*compileSdkVersion\s+).*$',
+                  r'\g<1>36',
+                  updated
+              )
 
-                  if updated != content:
-                      f.write_text(updated)
-                      fixed_jcenter += 1
-                      print("Replaced jcenter:", f)
+              updated = re.sub(
+                  r'(?m)^(\s*compileSdkVersion\s*\(\s*)\d+(\s*\).*)$',
+                  r'\g<1>36\g<2>',
+                  updated
+              )
 
-                  if package.name.startswith("zego_zim") and f.name == "build.gradle":
-                      zim = updated
+              updated = re.sub(
+                  r'(?m)^(\s*compileSdk\s*=\s*).*$',
+                  r'\g<1>36',
+                  updated
+              )
 
-                      if "com.android.library" not in zim:
-                          if re.search(r'plugins\s*\{', zim):
-                              zim = re.sub(
-                                  r'(plugins\s*\{)',
-                                  r"\1\n    id 'com.android.library'",
-                                  zim,
-                                  count=1
-                              )
-                          elif re.search(
-                              r"apply\s+plugin\s*:\s*['\"]kotlin-android['\"]",
-                              zim
-                          ):
-                              zim = re.sub(
-                                  r"(apply\s+plugin\s*:\s*['\"]kotlin-android['\"])",
-                                  "apply plugin: 'com.android.library'\n\\1",
-                                  zim,
-                                  count=1
-                              )
-                          else:
-                              zim = "apply plugin: 'com.android.library'\n" + zim
+              updated = re.sub(
+                  r'(?m)^(\s*compileSdk\s+).*$',
+                  r'\g<1>36',
+                  updated
+              )
 
-                      zim, count = re.subn(
-                          r'compileSdkVersion\s+\d+',
-                          'compileSdkVersion 36',
-                          zim,
-                          count=1
-                      )
+              if updated != original:
+                  f.write_text(updated)
+                  changed += 1
+                  if "jcenter" in original:
+                      jcenter_fixed += 1
+                  print("Updated:", f)
 
-                      if count == 0:
-                          zim, count = re.subn(
-                              r'compileSdk\s*=\s*\d+',
-                              'compileSdk = 36',
-                              zim,
-                              count=1
-                          )
+          print("Updated Gradle files:", changed)
+          print("Files with jcenter replaced:", jcenter_fixed)
 
-                      if zim != f.read_text():
-                          f.write_text(zim)
-                          fixed_zim += 1
-                          print("Repaired ZEGO ZIM:", f)
-
-          print("jcenter replacements:", fixed_jcenter)
-          print("ZEGO ZIM repairs:", fixed_zim)
+          zego_files = list(cache.glob("zego_uikit_prebuilt_live_audio_room-*/android/**/*.gradle*"))
+          for f in zego_files:
+              if f.is_file():
+                  print("ZEGO Gradle file:", f)
+                  print(f.read_text())
           PY
 
       - name: Build Release APK
