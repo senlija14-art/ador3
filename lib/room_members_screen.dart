@@ -9,10 +9,10 @@ class RoomMembersScreen extends StatefulWidget {
 }
 
 class _RoomMembersScreenState extends State<RoomMembersScreen> {
-  static const Color bg = Color(0xFF160B2B);
-  static const Color card = Color(0xFF2B1944);
-  static const Color purple = Color(0xFF8B35FF);
-  static const Color lightPurple = Color(0xFFC77DFF);
+  final Color bg = const Color(0xFF160B2B);
+  final Color card = const Color(0xFF2B1944);
+  final Color purple = const Color(0xFF8B35FF);
+  final Color lightPurple = const Color(0xFFC77DFF);
 
   final List<Map<String, dynamic>> members = [
     {'name': 'Ador3 Host', 'id': '10000001', 'level': 35, 'role': 'Host'},
@@ -23,39 +23,12 @@ class _RoomMembersScreenState extends State<RoomMembersScreen> {
     {'name': 'Rahim BD', 'id': '10000006', 'level': 12, 'role': 'Member'},
   ];
 
-  void memberAction(String name, String action) {
-    if (action == 'Kick' || action == 'Block') {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          backgroundColor: card,
-          title: Text('$action Member?', style: const TextStyle(color: Colors.white)),
-          content: Text(
-            '$name-কে $action করতে চাও?',
-            style: const TextStyle(color: Colors.white70),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(this.context).showSnackBar(
-                  SnackBar(content: Text('$name: $action demo action')),
-                );
-              },
-              child: Text(action, style: const TextStyle(color: lightPurple)),
-            ),
-          ],
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$name muted (demo)')),
-      );
-    }
+  void showAction(String name, String action) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('$name - $action (Demo)'),
+      ),
+    );
   }
 
   @override
@@ -63,9 +36,9 @@ class _RoomMembersScreenState extends State<RoomMembersScreen> {
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
+        title: const Text('Room Members'),
         backgroundColor: bg,
         foregroundColor: Colors.white,
-        title: const Text('Room Members'),
       ),
       body: Column(
         children: [
@@ -73,20 +46,22 @@ class _RoomMembersScreenState extends State<RoomMembersScreen> {
             margin: const EdgeInsets.all(16),
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [purple, Color(0xFF5420A0)],
-              ),
+              color: purple,
               borderRadius: BorderRadius.circular(18),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.groups, size: 42, color: Colors.white),
-                SizedBox(width: 14),
+                const Icon(
+                  Icons.groups,
+                  size: 42,
+                  color: Colors.white,
+                ),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'Room Members',
                         style: TextStyle(
                           color: Colors.white,
@@ -94,7 +69,7 @@ class _RoomMembersScreenState extends State<RoomMembersScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      SizedBox(height: 5),
+                      const SizedBox(height: 5),
                       Text(
                         'Manage your room members',
                         style: TextStyle(color: Colors.white70),
@@ -120,19 +95,20 @@ class _RoomMembersScreenState extends State<RoomMembersScreen> {
                 const Spacer(),
                 Text(
                   '${members.length} Members',
-                  style: const TextStyle(color: lightPurple),
+                  style: TextStyle(color: lightPurple),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: members.length,
               itemBuilder: (context, index) {
                 final member = members[index];
-                final role = member['role'] as String;
+                final String name = member['name'];
+                final String role = member['role'];
 
                 return Container(
                   margin: const EdgeInsets.only(bottom: 10),
@@ -145,23 +121,22 @@ class _RoomMembersScreenState extends State<RoomMembersScreen> {
                     children: [
                       CircleAvatar(
                         radius: 24,
-                        backgroundColor: purple.withOpacity(0.35),
+                        backgroundColor: purple,
                         child: Text(
-                          member['name'].toString()[0],
+                          name.substring(0, 1),
                           style: const TextStyle(
                             color: Colors.white,
-                            fontWeight: FontWeight.bold,
                             fontSize: 20,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 11),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              member['name'],
+                              name,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
@@ -169,23 +144,20 @@ class _RoomMembersScreenState extends State<RoomMembersScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'ID: ${member['id']}  •  Lv. ${member['level']}',
+                              'ID: ${member['id']} | Level: ${member['level']}',
                               style: const TextStyle(
                                 color: Colors.white60,
                                 fontSize: 11,
                               ),
                             ),
-                            const SizedBox(height: 5),
+                            const SizedBox(height: 4),
                             Text(
                               role,
                               style: TextStyle(
                                 color: role == 'Host'
                                     ? Colors.amber
-                                    : role == 'Admin'
-                                        ? lightPurple
-                                        : Colors.white60,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
+                                    : lightPurple,
+                                fontSize: 12,
                               ),
                             ),
                           ],
@@ -193,30 +165,43 @@ class _RoomMembersScreenState extends State<RoomMembersScreen> {
                       ),
                       if (role == 'Member')
                         PopupMenuButton<String>(
-                          color: card,
                           icon: const Icon(
                             Icons.more_vert,
                             color: Colors.white,
                           ),
-                          onSelected: (action) =>
-                              memberAction(member['name'], action),
+                          color: card,
+                          onSelected: (action) {
+                            showAction(name, action);
+                          },
                           itemBuilder: (context) => const [
                             PopupMenuItem(
                               value: 'Mute',
-                              child: Text('Mute', style: TextStyle(color: Colors.white)),
+                              child: Text(
+                                'Mute',
+                                style: TextStyle(color: Colors.white),
+                              ),
                             ),
                             PopupMenuItem(
                               value: 'Kick',
-                              child: Text('Kick', style: TextStyle(color: Colors.white)),
+                              child: Text(
+                                'Kick',
+                                style: TextStyle(color: Colors.white),
+                              ),
                             ),
                             PopupMenuItem(
                               value: 'Block',
-                              child: Text('Block', style: TextStyle(color: Colors.white)),
+                              child: Text(
+                                'Block',
+                                style: TextStyle(color: Colors.white),
+                              ),
                             ),
                           ],
                         )
                       else
-                        const Icon(Icons.verified, color: lightPurple),
+                        Icon(
+                          Icons.verified,
+                          color: lightPurple,
+                        ),
                     ],
                   ),
                 );
