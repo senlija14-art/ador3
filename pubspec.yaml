@@ -1,5 +1,6 @@
+
 name: ador3
-description: Ador3 Premium Live Voice Chat and Party App
+description: Ador3 Live Voice Chat
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -12,19 +13,11 @@ dependencies:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
-  image_picker: ^1.1.2
-  shared_preferences: ^2.5.3
-  path_provider: ^2.1.5
-
-  firebase_core: ^4.2.1
-  firebase_auth: ^6.1.2
-  google_sign_in: ^6.2.2
-
-  zego_uikit_prebuilt_live_audio_room: 3.16.11
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
   flutter_lints: ^5.0.0
 
 flutter:
