@@ -1,57 +1,8 @@
 
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
-
-  @override
-  State<LoginScreen> createState() => _LoginScreenState();
-}
-
-class _LoginScreenState extends State<LoginScreen> {
-  bool isLoading = false;
-
-  Future<void> loginWithGoogle() async {
-    setState(() => isLoading = true);
-
-    try {
-      final GoogleSignIn googleSignIn = GoogleSignIn();
-
-      final GoogleSignInAccount? googleUser =
-          await googleSignIn.signIn();
-
-      if (googleUser == null) {
-        if (mounted) setState(() => isLoading = false);
-        return;
-      }
-
-      final GoogleSignInAuthentication googleAuth =
-          await googleUser.authentication;
-
-      final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
-
-      await FirebaseAuth.instance.signInWithCredential(credential);
-
-      if (!mounted) return;
-
-      Navigator.pushReplacementNamed(context, '/home');
-    } catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Login failed: $e')),
-      );
-    } finally {
-      if (mounted) {
-        setState(() => isLoading = false);
-      }
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +13,7 @@ class _LoginScreenState extends State<LoginScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(25),
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(
                   Icons.mic,
@@ -87,16 +39,16 @@ class _LoginScreenState extends State<LoginScreen> {
                   width: double.infinity,
                   height: 55,
                   child: ElevatedButton.icon(
-                    onPressed: isLoading ? null : loginWithGoogle,
-                    icon: const Icon(
-                      Icons.g_mobiledata,
-                      size: 32,
-                    ),
-                    label: Text(
-                      isLoading
-                          ? 'Please wait...'
-                          : 'Continue with Google',
-                      style: const TextStyle(fontSize: 17),
+                    onPressed: () {
+                      Navigator.pushReplacementNamed(
+                        context,
+                        '/home',
+                      );
+                    },
+                    icon: const Icon(Icons.login),
+                    label: const Text(
+                      'Continue to Ador3',
+                      style: TextStyle(fontSize: 17),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF8B35FF),
@@ -109,7 +61,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 20),
                 const Text(
-                  'Sign in securely with Google',
+                  'Welcome to Ador3',
                   style: TextStyle(color: Colors.white54),
                 ),
               ],
