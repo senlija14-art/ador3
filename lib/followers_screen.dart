@@ -1,11 +1,12 @@
+
 import 'package:flutter/material.dart';
 
 class FollowersScreen extends StatelessWidget {
   const FollowersScreen({super.key});
 
-  static const bg = Color(0xFF160B2B);
-  static const card = Color(0xFF2B1944);
-  static const purple = Color(0xFFC77DFF);
+  static const Color bg = Color(0xFF160B2B);
+  static const Color card = Color(0xFF2B1944);
+  static const Color purple = Color(0xFFC77DFF);
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +16,10 @@ class FollowersScreen extends StatelessWidget {
         backgroundColor: bg,
         appBar: AppBar(
           backgroundColor: bg,
-          title: const Text('Friends'),
+          title: const Text(
+            'Friends',
+            style: TextStyle(color: Colors.white),
+          ),
           bottom: const TabBar(
             indicatorColor: purple,
             labelColor: purple,
@@ -50,7 +54,7 @@ class _EmptyList extends StatelessWidget {
         children: [
           const Icon(
             Icons.people_outline,
-            color: purple,
+            color: Color(0xFFC77DFF),
             size: 65,
           ),
           const SizedBox(height: 12),
