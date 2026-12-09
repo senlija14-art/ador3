@@ -1,5 +1,6 @@
 
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -26,6 +27,9 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  String userName = 'Ador3 User';
+  String userBio = '';
+  String userGender = 'Not selected';
   String? profileImagePath;
 
   Future<void> changeProfilePicture() async {
@@ -46,6 +50,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('ছবি নির্বাচন করা যায়নি। আবার চেষ্টা করো।'),
+        ),
+      );
+    }
+  }
+
+  Future<void> openEditProfile() async {
+    final result = await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const EditProfileScreen(),
+      ),
+    );
+
+    if (result != null && mounted) {
+      setState(() {
+        userName = result['name'] ?? userName;
+        userBio = result['bio'] ?? userBio;
+        userGender = result['gender'] ?? userGender;
+
+        if (result['imagePath'] != null) {
+          profileImagePath = result['imagePath'];
+        }
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Profile updated successfully'),
         ),
       );
     }
@@ -127,6 +158,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
 
             const SizedBox(height: 8),
+
             const Text(
               'Tap photo to change',
               style: TextStyle(
@@ -136,19 +168,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
 
             const SizedBox(height: 15),
-            const Text(
-              'Ador3 User',
-              style: TextStyle(
+
+            Text(
+              userName,
+              style: const TextStyle(
                 fontSize: 23,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
               ),
+              textAlign: TextAlign.center,
             ),
+
             const SizedBox(height: 6),
+
             const Text(
               'ID: 10000001',
               style: TextStyle(color: Colors.white60),
             ),
+
+            if (userBio.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                userBio,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+
+            if (userGender != 'Not selected') ...[
+              const SizedBox(height: 6),
+              Text(
+                userGender,
+                style: const TextStyle(
+                  color: ProfileScreen.lightPurple,
+                  fontSize: 13,
+                ),
+              ),
+            ],
 
             const SizedBox(height: 25),
 
@@ -215,7 +274,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _option(
               Icons.edit,
               'Edit Profile',
-              () => openPage(context, const EditProfileScreen()),
+              openEditProfile,
             ),
             _option(
               Icons.account_balance_wallet,
