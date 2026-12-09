@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'wallet_screen.dart';
 import 'settings_screen.dart';
@@ -32,6 +34,68 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String userGender = 'Not selected';
   String? profileImagePath;
 
+  @override
+  void initState() {
+    super.initState();
+    loadProfile();
+  }
+
+  Future<void> loadProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    if (!mounted) return;
+
+    setState(() {
+      userName = prefs.getString('profile_name') ?? 'Ador3 User';
+      userBio = prefs.getString('profile_bio') ?? '';
+      userGender = prefs.getString('profile_gender') ?? 'Not selected';
+      profileImagePath = prefs.getString('profile_image');
+    });
+
+    if (profileImagePath != null &&
+        !File(profileImagePath!).existsSync()) {
+      setState(() {
+        profileImagePath = null;
+      });
+    }
+  }
+
+  Future<String> saveImagePermanently(String sourcePath) async {
+    final directory = await getApplicationDocumentsDirectory();
+
+    final savedPath = '${directory.path}/ador3_profile_photo.jpg';
+
+    final sourceFile = File(sourcePath);
+    final savedFile = await sourceFile.copy(savedPath);
+
+    return savedFile.path;
+  }
+
+  Future<void> saveProfileData({
+    String? name,
+    String? bio,
+    String? gender,
+    String? imagePath,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    if (name != null) {
+      await prefs.setString('profile_name', name);
+    }
+
+    if (bio != null) {
+      await prefs.setString('profile_bio', bio);
+    }
+
+    if (gender != null) {
+      await prefs.setString('profile_gender', gender);
+    }
+
+    if (imagePath != null) {
+      await prefs.setString('profile_image', imagePath);
+    }
+  }
+
   Future<void> changeProfilePicture() async {
     try {
       final XFile? image = await ImagePicker().pickImage(
@@ -39,17 +103,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
         imageQuality: 85,
       );
 
-      if (image != null && mounted) {
-        setState(() {
-          profileImagePath = image.path;
-        });
-      }
+      if (image == null) return;
+
+      final permanentPath =
+          await saveImagePermanently(image.path);
+
+      await saveProfileData(imagePath: permanentPath);
+
+      if (!mounted) return;
+
+      setState(() {
+        profileImagePath = permanentPath;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Profile photo saved successfully'),
+        ),
+      );
     } catch (e) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('ছবি নির্বাচন করা যায়নি। আবার চেষ্টা করো।'),
+          content: Text('ছবি সংরক্ষণ করা যায়নি। আবার চেষ্টা করো।'),
         ),
       );
     }
@@ -63,20 +140,47 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
 
-    if (result != null && mounted) {
-      setState(() {
-        userName = result['name'] ?? userName;
-        userBio = result['bio'] ?? userBio;
-        userGender = result['gender'] ?? userGender;
+    if (result == null) return;
 
-        if (result['imagePath'] != null) {
-          profileImagePath = result['imagePath'];
-        }
+    try {
+      String? newImagePath = profileImagePath;
+
+      if (result['imagePath'] != null) {
+        newImagePath =
+            await saveImagePermanently(result['imagePath']);
+      }
+
+      final newName = result['name'] ?? userName;
+      final newBio = result['bio'] ?? userBio;
+      final newGender = result['gender'] ?? userGender;
+
+      await saveProfileData(
+        name: newName,
+        bio: newBio,
+        gender: newGender,
+        imagePath: newImagePath,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        userName = newName;
+        userBio = newBio;
+        userGender = newGender;
+        profileImagePath = newImagePath;
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Profile updated successfully'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Profile save failed. Please try again.'),
         ),
       );
     }
@@ -126,10 +230,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   CircleAvatar(
                     radius: 55,
                     backgroundColor: ProfileScreen.purple,
-                    backgroundImage: profileImagePath != null
+                    backgroundImage: profileImagePath != null &&
+                            File(profileImagePath!).existsSync()
                         ? FileImage(File(profileImagePath!))
                         : null,
-                    child: profileImagePath == null
+                    child: profileImagePath == null ||
+                            !File(profileImagePath!).existsSync()
                         ? const Icon(
                             Icons.person,
                             size: 65,
