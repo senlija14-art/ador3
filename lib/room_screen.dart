@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'room_settings_screen.dart';
 
 const Color roomPurple = Color(0xFF8B35FF);
 const Color roomDarkPurple = Color(0xFF160B2B);
@@ -41,6 +42,20 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
+  void openRoomSettings() {
+    if (!widget.isHost) {
+      showMessage('Only the room host can open settings');
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const RoomSettingsScreen(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -57,7 +72,7 @@ class _RoomScreenState extends State<RoomScreen> {
         ),
         actions: [
           IconButton(
-            onPressed: () => showMessage('Room settings'),
+            onPressed: openRoomSettings,
             icon: const Icon(Icons.settings),
           ),
         ],
@@ -66,8 +81,6 @@ class _RoomScreenState extends State<RoomScreen> {
         child: Column(
           children: [
             const SizedBox(height: 10),
-
-            // Room information
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 14),
               padding: const EdgeInsets.all(14),
@@ -118,10 +131,7 @@ class _RoomScreenState extends State<RoomScreen> {
                 ],
               ),
             ),
-
             const SizedBox(height: 12),
-
-            // Seat selection
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
@@ -175,10 +185,7 @@ class _RoomScreenState extends State<RoomScreen> {
                 ],
               ),
             ),
-
             const SizedBox(height: 10),
-
-            // Microphone seat grid
             Expanded(
               child: GridView.builder(
                 padding: const EdgeInsets.symmetric(
@@ -198,8 +205,6 @@ class _RoomScreenState extends State<RoomScreen> {
                 },
               ),
             ),
-
-            // Room announcement
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 14),
               padding: const EdgeInsets.all(11),
@@ -227,10 +232,7 @@ class _RoomScreenState extends State<RoomScreen> {
                 ],
               ),
             ),
-
             const SizedBox(height: 12),
-
-            // Bottom controls
             Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: 12,
