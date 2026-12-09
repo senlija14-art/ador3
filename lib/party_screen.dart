@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'room_screen.dart';
+import 'create_room_screen.dart';
 
 const partyPurple = Color(0xFF8B35FF);
 const partyDark = Color(0xFF160B2B);
@@ -13,6 +14,15 @@ class PartyScreen extends StatelessWidget {
       context,
       MaterialPageRoute(
         builder: (context) => const RoomScreen(),
+      ),
+    );
+  }
+
+  void openCreateRoom(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const CreateRoomScreen(),
       ),
     );
   }
@@ -76,7 +86,7 @@ class PartyScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 18),
                   ElevatedButton.icon(
-                    onPressed: () => openRoom(context),
+                    onPressed: () => openCreateRoom(context),
                     icon: const Icon(Icons.add),
                     label: const Text('Create Room'),
                     style: ElevatedButton.styleFrom(
