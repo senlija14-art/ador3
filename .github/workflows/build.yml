@@ -18,11 +18,12 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Java 17
+      # Java 21 fixes the List.removeLast() lint runtime error
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -32,7 +33,9 @@ jobs:
 
       - name: Check Project
         run: |
+          java -version
           flutter --version
+
           python3 - <<'PY'
           from pathlib import Path
           import yaml
@@ -76,17 +79,29 @@ jobs:
           if p.name.endswith(".gradle.kts"):
               pattern = r'(?m)^(\s*)compileSdk(?:Version)?\s*(?:=|\s)\s*.*$'
               replacement = r'\g<1>compileSdk = 36'
+
               if re.search(pattern, s):
                   s = re.sub(pattern, replacement, s, count=1)
               else:
-                  s = re.sub(r'android\s*\{', 'android {\n    compileSdk = 36', s, count=1)
+                  s = re.sub(
+                      r'android\s*\{',
+                      'android {\n    compileSdk = 36',
+                      s,
+                      count=1
+                  )
           else:
               pattern = r'(?m)^(\s*)compileSdk(?:Version)?\s*(?:=|\s)\s*.*$'
               replacement = r'\g<1>compileSdkVersion 36'
+
               if re.search(pattern, s):
                   s = re.sub(pattern, replacement, s, count=1)
               else:
-                  s = re.sub(r'android\s*\{', 'android {\n    compileSdkVersion 36', s, count=1)
+                  s = re.sub(
+                      r'android\s*\{',
+                      'android {\n    compileSdkVersion 36',
+                      s,
+                      count=1
+                  )
 
           p.write_text(s)
           print("App compile SDK set to 36")
@@ -129,6 +144,7 @@ jobs:
                   plugin = '    id("com.google.gms.google-services") version "4.4.4" apply false\n'
               else:
                   plugin = "    id 'com.google.gms.google-services' version '4.4.4' apply false\n"
+
               s = s.replace("plugins {", "plugins {\n" + plugin, 1)
 
           if "com.google.gms.google-services" not in a:
@@ -136,6 +152,7 @@ jobs:
                   app_plugin = '    id("com.google.gms.google-services")\n'
               else:
                   app_plugin = "    id 'com.google.gms.google-services'\n"
+
               a = a.replace("plugins {", "plugins {\n" + app_plugin, 1)
 
           settings.write_text(s)
@@ -173,6 +190,7 @@ jobs:
                       continue
 
                   original = f.read_text()
+
                   updated = re.sub(
                       r'\bjcenter\s*\(\s*\)',
                       'mavenCentral()',
@@ -189,7 +207,12 @@ jobs:
                       new_line = "    compileSdkVersion 36"
 
                   if re.search(pattern, updated):
-                      updated = re.sub(pattern, replacement, updated, count=1)
+                      updated = re.sub(
+                          pattern,
+                          replacement,
+                          updated,
+                          count=1
+                      )
                   elif re.search(r'\bandroid\s*\{', updated):
                       updated = re.sub(
                           r'\bandroid\s*\{',
