@@ -67,6 +67,20 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
+  void openRoomAdmins() {
+    if (!widget.isHost) {
+      showMessage('Only the room host can manage admins');
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const RoomAdminScreen(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -86,6 +100,11 @@ class _RoomScreenState extends State<RoomScreen> {
             tooltip: 'Room Members',
             onPressed: openRoomMembers,
             icon: const Icon(Icons.groups),
+          ),
+          IconButton(
+            tooltip: 'Room Admins',
+            onPressed: openRoomAdmins,
+            icon: const Icon(Icons.admin_panel_settings),
           ),
           IconButton(
             tooltip: 'Room Settings',
