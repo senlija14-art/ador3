@@ -1,5 +1,7 @@
 
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+
 import 'login_screen.dart';
 import 'home_screen.dart';
 import 'party_screen.dart';
@@ -7,7 +9,11 @@ import 'room_screen.dart';
 import 'profile_screen.dart';
 import 'inbox_screen.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp();
+
   runApp(const Ador3App());
 }
 
@@ -67,8 +73,6 @@ class _MainScreenState extends State<MainScreen> {
           children: pages,
         ),
       ),
-
-      // Hide bottom navigation on Live Room
       bottomNavigationBar: selectedIndex == 2
           ? null
           : NavigationBar(
