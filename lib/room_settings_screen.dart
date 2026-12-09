@@ -13,6 +13,7 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
   static const purple = Color(0xFF8B35FF);
   static const darkPurple = Color(0xFF160B2B);
   static const cardPurple = Color(0xFF2B1944);
+  static const lightPurple = Color(0xFFC77DFF);
 
   final roomNameController =
       TextEditingController(text: 'My Voice Room');
@@ -32,17 +33,38 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
     super.dispose();
   }
 
-  Widget sectionTitle(String title) {
+  Widget sectionTitle(String title, IconData icon) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Text(
-        title,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 16,
-          fontWeight: FontWeight.bold,
+      padding: const EdgeInsets.only(bottom: 11),
+      child: Row(
+        children: [
+          Icon(icon, color: lightPurple, size: 20),
+          const SizedBox(width: 9),
+          Text(
+            title,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget settingsCard({required Widget child}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: cardPurple,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(
+          color: purple.withOpacity(0.25),
         ),
       ),
+      child: child,
     );
   }
 
@@ -59,9 +81,13 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
       style: const TextStyle(color: Colors.white),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: Colors.white54),
+        hintStyle: const TextStyle(color: Colors.white38),
         filled: true,
-        fillColor: cardPurple,
+        fillColor: darkPurple.withOpacity(0.75),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 15,
+          vertical: 15,
+        ),
         suffixIcon: obscure
             ? IconButton(
                 onPressed: () {
@@ -73,13 +99,19 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
                   passwordVisible
                       ? Icons.visibility_off
                       : Icons.visibility,
-                  color: Colors.white60,
+                  color: lightPurple,
                 ),
               )
             : null,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: purple.withOpacity(0.2),
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: purple),
         ),
       ),
     );
@@ -91,82 +123,183 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
       backgroundColor: darkPurple,
       appBar: AppBar(
         backgroundColor: darkPurple,
-        title: const Text('Room Settings'),
+        elevation: 0,
         centerTitle: true,
+        title: const Text(
+          'Room Settings',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            sectionTitle('Room Name'),
-            inputField(
-              hint: 'Enter room name',
-              controller: roomNameController,
-            ),
-            const SizedBox(height: 22),
-
-            sectionTitle('Room Announcement'),
-            inputField(
-              hint: 'Write room announcement',
-              controller: announcementController,
-              maxLines: 3,
-            ),
-            const SizedBox(height: 22),
-
-            sectionTitle('Microphone Seats'),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [8, 10, 16, 20, 30].map((seat) {
-                final selected = selectedSeats == seat;
-                return ChoiceChip(
-                  label: Text('$seat Seats'),
-                  selected: selected,
-                  selectedColor: purple,
-                  backgroundColor: cardPurple,
-                  labelStyle: TextStyle(
-                    color: selected ? Colors.white : Colors.white70,
-                  ),
-                  onSelected: (_) {
-                    setState(() {
-                      selectedSeats = seat;
-                    });
-                  },
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 22),
-
-            sectionTitle('Room Password'),
-            inputField(
-              hint: 'Optional password',
-              controller: passwordController,
-              obscure: true,
-            ),
-            const SizedBox(height: 22),
-
             Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(19),
               decoration: BoxDecoration(
-                color: cardPurple,
-                borderRadius: BorderRadius.circular(14),
+                gradient: const LinearGradient(
+                  colors: [
+                    Color(0xFF8B35FF),
+                    Color(0xFF5420A5),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(18),
               ),
+              child: const Row(
+                children: [
+                  Icon(
+                    Icons.settings_voice,
+                    color: Colors.white,
+                    size: 38,
+                  ),
+                  SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Manage Your Room',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 19,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 5),
+                        Text(
+                          'Customize your voice room settings',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 25),
+
+            sectionTitle('Room Name', Icons.meeting_room),
+            settingsCard(
+              child: inputField(
+                hint: 'Enter room name',
+                controller: roomNameController,
+              ),
+            ),
+            const SizedBox(height: 22),
+
+            sectionTitle(
+              'Room Announcement',
+              Icons.campaign,
+            ),
+            settingsCard(
+              child: inputField(
+                hint: 'Write room announcement',
+                controller: announcementController,
+                maxLines: 3,
+              ),
+            ),
+            const SizedBox(height: 22),
+
+            sectionTitle(
+              'Microphone Seats',
+              Icons.mic,
+            ),
+            settingsCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Choose your room seat capacity',
+                    style: TextStyle(
+                      color: Colors.white60,
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+                  Wrap(
+                    spacing: 9,
+                    runSpacing: 10,
+                    children: [8, 10, 16, 20, 30].map((seat) {
+                      final selected = selectedSeats == seat;
+                      return ChoiceChip(
+                        label: Text('$seat Seats'),
+                        selected: selected,
+                        selectedColor: purple,
+                        backgroundColor: darkPurple,
+                        side: BorderSide(
+                          color: selected
+                              ? purple
+                              : Colors.white12,
+                        ),
+                        labelStyle: TextStyle(
+                          color: Colors.white,
+                          fontWeight: selected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
+                        onSelected: (_) {
+                          setState(() {
+                            selectedSeats = seat;
+                          });
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 22),
+
+            sectionTitle(
+              'Room Password',
+              Icons.lock_outline,
+            ),
+            settingsCard(
+              child: inputField(
+                hint: 'Optional password',
+                controller: passwordController,
+                obscure: true,
+              ),
+            ),
+            const SizedBox(height: 22),
+
+            sectionTitle(
+              'Room Privacy',
+              Icons.security,
+            ),
+            settingsCard(
               child: SwitchListTile(
+                contentPadding: EdgeInsets.zero,
                 value: isLocked,
                 activeThumbColor: purple,
                 title: const Text(
                   'Lock Room',
-                  style: TextStyle(color: Colors.white),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 subtitle: Text(
                   isLocked
                       ? 'Room is locked'
                       : 'Room is open to everyone',
-                  style: const TextStyle(color: Colors.white60),
+                  style: const TextStyle(
+                    color: Colors.white60,
+                    fontSize: 12,
+                  ),
                 ),
                 secondary: Icon(
                   isLocked ? Icons.lock : Icons.lock_open,
-                  color: const Color(0xFFC77DFF),
+                  color: lightPurple,
+                  size: 27,
                 ),
                 onChanged: (value) {
                   setState(() {
@@ -179,11 +312,12 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
 
             SizedBox(
               width: double.infinity,
-              height: 54,
+              height: 55,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: purple,
                   foregroundColor: Colors.white,
+                  elevation: 5,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
                   ),
@@ -200,11 +334,13 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
 
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Room settings saved in this demo'),
+                      content: Text(
+                        'Room settings saved in this demo',
+                      ),
                     ),
                   );
                 },
-                icon: const Icon(Icons.save),
+                icon: const Icon(Icons.save_rounded),
                 label: const Text(
                   'Save Settings',
                   style: TextStyle(
@@ -214,6 +350,7 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 20),
           ],
         ),
       ),
