@@ -1,5 +1,7 @@
 
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -9,17 +11,46 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final TextEditingController phoneController =
-      TextEditingController();
+  bool isLoading = false;
 
-  @override
-  void dispose() {
-    phoneController.dispose();
-    super.dispose();
-  }
+  Future<void> loginWithGoogle() async {
+    setState(() => isLoading = true);
 
-  void login() {
-    Navigator.pushReplacementNamed(context, '/home');
+    try {
+      final GoogleSignIn googleSignIn = GoogleSignIn();
+
+      final GoogleSignInAccount? googleUser =
+          await googleSignIn.signIn();
+
+      if (googleUser == null) {
+        if (mounted) setState(() => isLoading = false);
+        return;
+      }
+
+      final GoogleSignInAuthentication googleAuth =
+          await googleUser.authentication;
+
+      final credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      await FirebaseAuth.instance.signInWithCredential(credential);
+
+      if (!mounted) return;
+
+      Navigator.pushReplacementNamed(context, '/home');
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Login failed: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
+    }
   }
 
   @override
@@ -51,46 +82,34 @@ class _LoginScreenState extends State<LoginScreen> {
                   'Connect • Chat • Make Friends',
                   style: TextStyle(color: Colors.white70),
                 ),
-                const SizedBox(height: 45),
-                TextField(
-                  controller: phoneController,
-                  keyboardType: TextInputType.phone,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: InputDecoration(
-                    hintText: 'Phone Number',
-                    hintStyle:
-                        const TextStyle(color: Colors.white60),
-                    prefixIcon: const Icon(
-                      Icons.phone,
-                      color: Color(0xFFC77DFF),
-                    ),
-                    filled: true,
-                    fillColor: const Color(0xFF2B1944),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(15),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 50),
                 SizedBox(
                   width: double.infinity,
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: login,
+                  height: 55,
+                  child: ElevatedButton.icon(
+                    onPressed: isLoading ? null : loginWithGoogle,
+                    icon: const Icon(
+                      Icons.g_mobiledata,
+                      size: 32,
+                    ),
+                    label: Text(
+                      isLoading
+                          ? 'Please wait...'
+                          : 'Continue with Google',
+                      style: const TextStyle(fontSize: 17),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF8B35FF),
                       foregroundColor: Colors.white,
-                    ),
-                    child: const Text(
-                      'Continue',
-                      style: TextStyle(fontSize: 17),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 20),
                 const Text(
-                  'Phone verification will be added later',
+                  'Sign in securely with Google',
                   style: TextStyle(color: Colors.white54),
                 ),
               ],
